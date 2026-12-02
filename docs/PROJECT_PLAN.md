@@ -1,0 +1,26 @@
+# Team 5 project plan
+
+The companion app targets iPhone first, with Android and desktop browser support. A later PWA phase will support opening a link and adding the app to the Home Screen. Native iOS distribution and paid Apple Developer membership are out of scope. Use React, TypeScript, Vite, IndexedDB, and Supabase Auth/PostgreSQL, with free tiers where practical.
+
+Alzuber owns the app, data, and UI. Saleh owns ESP32 firmware. The physical prototype is limited to the thumb, index, and middle fingers on a hand model.
+
+## Phases and acceptance criteria
+
+| Phase | Scope | Acceptance criteria |
+| --- | --- | --- |
+| 0. Project documentation | Requirements, architecture, screen flow, device draft, and progress | All six documents agree on scope, state, and hardware gates. Existing work is preserved. |
+| 1. Frontend foundation and design | Responsive routes, exercise configuration, session and summary previews, empty history and progress, and account forms | A valid setup opens a labelled preview with the chosen settings. Stop opens a labelled summary. History remains empty. Verify routes, forms, and narrow and wide layouts. |
+| 2. Simulator and local persistence | Typed simulated device, session transitions, IndexedDB, and record-driven history and charts | Configure, start, stop or finish, save, and reopen a session after reload. Verify interruption, faults, and reported safety-stop events. |
+| 3. Accounts and synchronization | Supabase Auth and optional cloud sync | Local recording works without cloud access. Retries produce one cloud row per session. Access checks and account switching preserve account boundaries. |
+| 4. PWA packaging and real-device tests | Manifest, icons, service worker, and suitable secure origin | Verify installation, launch, and offline behavior on an iPhone and verify Android browser use. |
+| 5. Connectivity and hand-model pilot | Confirm hardware and firmware, test the local connection, and integrate an approved contract | Saleh confirms the board, firmware, sensors, safety limits, and contract. A real iPhone reaches the ESP32 from the intended PWA context. A supervised hand-model run verifies the independent safeguards before physical mode is enabled. |
+
+## Record requirements
+
+Each record includes elapsed duration, completed repetitions, mode (`simulation` or `physical`), completion reason, and safety-stop events reported by that mode. Summaries and activity charts derive from saved records and identify the record mode. Commanded servo targets and sensor measurements remain distinct.
+
+## Open decisions
+
+- **Firmware and safety:** Saleh to confirm current firmware, exact ESP32 board variant, PCA9685 configuration, available sensors, and the device-owned limits and stop/reset behavior. Agree on exercise definitions and physical repetition counting before the pilot.
+- **Transport:** Choose a Wi-Fi topology, addressing and trust approach, message framing, and connection-loss behavior after testing the actual iPhone and ESP32. Direct Bluetooth in iPhone Safari and access from hosted HTTPS to unsecured local HTTP or WebSocket endpoints remain unverified.
+- **Accounts and records:** Choose the Supabase sign-in method, whether and how pre-sign-in records can be associated with an account, and the retention/deletion rules before enabling sync.
