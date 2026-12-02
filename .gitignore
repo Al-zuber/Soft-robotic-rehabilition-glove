@@ -5,3 +5,16 @@ dist/
 .env.*
 !.env.example
 npm-debug.log*
+
+# Local secrets and private keys
+secrets.local.*
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Generated frontend reports and local OS metadata
+/frontend/coverage/
+.DS_Store
+Thumbs.db

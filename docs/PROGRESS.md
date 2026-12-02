@@ -5,14 +5,21 @@
 - Inspected the working tree and tracked files. The repository contained only the initial `README.md`. No existing `AGENTS.md`, app, firmware, or stored hardware notes were present. The hardware details in these documents come from the project brief.
 - Added contributor guidance, a project plan, architecture, screen flow, and a proposed device contract for Saleh's review.
 
-## Implemented in this phase
+## Frontend foundation (`3b85817`)
 
 - Established `frontend/` as the React, TypeScript, and Vite app and `backend/` as the future Supabase workspace. Reserved implementation folders will be added as needed. The original README heading was preserved.
 - Built the shared layout and four bottom tabs, device setup, exercise configuration, active and summary previews, History with Progress and a session-detail route, Settings, account forms, and a not-found page.
 - The exercise defaults to all three supported fingers and 10 repetitions. The design form accepts whole numbers from 1 to 30. These are UI defaults, with physical limits still to be defined by firmware. Preview links carry only finger selections and the repetition target.
 - Stop opens the summary without sending a command. Preview counters are static, History and Progress use empty states, and the account forms only validate example input locally. Hardware mode is unavailable.
 
-## Verification
+## Team handoff
+
+- Added firmware, hardware and CAD workspaces with ownership guidance, a [branch workflow](TEAM_WORKFLOW.md), an [integration checklist](INTEGRATION_CHECKLIST.md) and a one-finger demonstration scope in the [protocol draft](DEVICE_PROTOCOL_DRAFT.md). These deliverables are documentation.
+- Saleh can identify the board and tooling and begin independent firmware work while Alzuber develops the simulator and local persistence. Physical integration awaits joint protocol review and real-device checks.
+
+- Handoff verification on Windows passed frontend lint, typecheck and production build. All 27 relative Markdown links resolved. No tracked frontend files changed. Phone, simulator and physical fixture tests were outside this documentation pass.
+
+## Frontend foundation verification
 
 - Installed npm dependencies with Node 24.12.0 and npm 11.6.2. `npm.cmd run lint`, `npm.cmd run typecheck`, and `npm.cmd run build` passed.
 - Used a temporary Playwright runner with desktop Chrome to exercise all 13 routes at 320, 390, 768, and 1440 CSS pixels. Checked horizontal overflow, navigation clearance, and reachable content above the bottom tabs. Inspected mobile, tablet, and desktop screenshots.

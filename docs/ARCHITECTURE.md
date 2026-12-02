@@ -19,7 +19,9 @@
 - A future physical adapter will use a validated local connection between the phone and the ESP32. Hardware notes supplied for planning identify an ESP32 and PCA9685 servo driver. The exact board, present firmware, sensors, and protocol remain unconfirmed. See the [device contract draft](DEVICE_PROTOCOL_DRAFT.md).
 - Physical limits, loss-of-connection handling, and safe stop must work without the app, Wi-Fi, or Supabase. Display physical stop confirmation only when the device reports it. Keep commanded targets separate from any confirmed sensor readings.
 
-## Suggested repository layout
+## Repository layout
+
+Alzuber owns the frontend and backend. The cross-platform, mobile-first PWA targets iOS and Android, with iPhone first for design and testing. The firmware, hardware and CAD directories currently contain guidance only. Musa leads mechanical design with CAD contributions from Alzuber. Berk coordinates electrical testing and integration, and Soad owns biomedical research, ergonomics, safety requirements and validation. See the [team workflow](TEAM_WORKFLOW.md) for ownership and the [integration checklist](INTEGRATION_CHECKLIST.md) for verification stages.
 
 | Path | Contents |
 | --- | --- |

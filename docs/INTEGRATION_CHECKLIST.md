@@ -1,0 +1,59 @@
+# Integration checklist
+
+The frontend design preview was delivered in `3b85817`. Below, unchecked **Planned** items are development or agreement tasks. Unchecked **Unverified** items need observed results. Mark an item `[x]` only after recording its outcome and evidence in the [progress log](PROGRESS.md). Stages 1 and 2 can proceed in parallel.
+
+## Stage 1. Independent firmware development — planned
+
+- [ ] Confirm the exact board, driver, actuators, sensors and power components present.
+- [ ] Saleh selects the firmware environment after checking hardware and tools.
+- [ ] Define calibration and approved movement limits for the fixture.
+- [ ] Establish safe startup and fault handling.
+- [ ] Coordinate power isolation, physical E-stop and other safety mechanisms with Musa and Berk.
+- [ ] Establish basic servo control on the hand-model fixture under approved bench conditions.
+
+## Stage 2. Application simulation — planned
+
+- [ ] Implement the typed device adapter and simulated device.
+- [ ] Implement the session state controller, timing and repetition counting.
+- [ ] Save sessions in IndexedDB, including interruption and completion.
+- [ ] Connect History and Progress to saved records and verify them after reload.
+
+## Stage 3. Communication agreement — planned
+
+- [ ] Alzuber and Saleh agree on transport, command and response formats, and framing.
+- [ ] Agree on device state transitions, acknowledgements, errors and stop confirmation.
+- [ ] Agree on request, session and event identification and repetition reporting.
+- [ ] Confirm the firmware’s approved response to communication loss, timeout and reconnection.
+
+## Stage 4. Physical integration — unverified
+
+- [ ] Verify communication from the intended iPhone and ESP32 using the proposed deployment origin. Repeat on Android using the browser checks below.
+- [ ] Read device identity, capabilities and current status.
+- [ ] Verify a deliberate start and correlate its acknowledgement with the session.
+- [ ] Request a stop and verify device confirmation that motion has ended.
+- [ ] Verify repetition reports against the hand-model run.
+- [ ] Test communication loss and reconnection under approved bench conditions.
+- [ ] Verify no unintended restart after reconnect, reset or fault.
+- [ ] With the hardware team, verify independent physical E-stop operation and check how its event is reported.
+
+## Stage 5. Project verification — unverified
+
+- [ ] Demonstrate the one-finger prototype on the articulated hand model.
+- [ ] Integrate thumb, index and middle fingers on that model.
+- [ ] Record movement and accuracy results against agreed criteria using an independent measurement reference.
+- [ ] Test repeatability and retain the procedure and observations.
+- [ ] Complete safety verification with the responsible team members.
+- [ ] Verify session recording, including stops and interruptions.
+- [ ] Complete the final hand-model demonstration.
+
+### Phone verification record
+
+Run each check separately on real devices when its implementation is ready. For each cell, record phone, OS/browser version, origin, browser or Home Screen mode, and outcome in the progress log. Use the intended secure origin for PWA checks. For communication checks, record the ESP32 and firmware revision as well.
+
+| Check | iPhone Safari | Android Chrome |
+| --- | --- | --- |
+| Responsive layout, navigation, keyboard and touch controls | Unverified | Unverified |
+| Home Screen installation and standalone launch | Unverified | Unverified |
+| Local IndexedDB session survives closing and reopening | Unverified | Unverified |
+| Offline launch, simulated session and local record retrieval | Unverified | Unverified |
+| ESP32 status, start, stop, disconnect and reconnect in browser and installed modes | Unverified | Unverified |

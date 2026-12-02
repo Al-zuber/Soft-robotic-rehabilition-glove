@@ -22,6 +22,24 @@
 - Firmware and physical hardware must enforce safety independently of app commands. Saleh must define what the device does on disconnect, timeout, fault, and reset, and how the app can tell that the device reached its approved safe state. Confirm on a hand model before enabling physical mode.
 - The app requests exercises within advertised capabilities. Servo movement limits, fault response, and safeguard enforcement belong to the device. Populate measured angle fields only when firmware has an approved sensor source.
 
+## Decisions for Alzuber and Saleh
+
+Record agreed choices here before implementing physical communication. Saleh identifies the exact ESP32 board and selects the firmware development environment after checking his tools. Together, confirm that baseline for integration and settle the following questions.
+
+| Topic | Open questions |
+| --- | --- |
+| Wire format | Which transport, encoding, framing and version handling work on the intended phones and board? |
+| Device states and faults | Which states, transitions and fault codes can firmware report? How does the app distinguish unavailable status from idle? |
+| Requests and sessions | How are acknowledgements, rejections, retries, session identifiers and event sequences correlated across a reconnect or reset? |
+| Repetitions | What counts as a completed repetition, and when are cumulative and final counts sent? |
+| Communication loss | Is there a heartbeat? What timeout and device response are approved? How is state reconciled on reconnection without resuming motion? |
+| Stop confirmation | Which device report confirms the stop after the request is accepted? |
+| Sensors and E-stop | Which independent measurements, units and sources are available? With Musa and Berk, agree how to report physical E-stop events and distinguish them from command stops. |
+
+## Minimum one-finger demonstration (proposed)
+
+For one agreed finger on the articulated hand model, read identity, readiness and capabilities via `get_status` and `status`. Deliberately request `start_session` and correlate its `command_result`. Use `progress` for completed repetitions. Exercise `stop_session` and distinguish its acknowledgement from the final `session_ended` confirmation. Correlate a reported `safety_stop` with the session when applicable. On reconnection, read status again. A subsequent session requires a deliberate new start. Angle telemetry is optional and requires a confirmed sensor.
+
 ## Physical transport gate
 
 Wi-Fi is a candidate pending a real iPhone-to-ESP32 test. Check the intended origin in Safari and Home Screen mode, including connection setup, permission behavior, disconnect, and reconnect. Treat access from hosted HTTPS to unsecured local HTTP or WebSocket endpoints and direct Bluetooth in iPhone Safari as unverified. Agree with Saleh on transport security and device access, message framing, version compatibility, and timeout behavior after the test. Supabase stays outside the device command path.

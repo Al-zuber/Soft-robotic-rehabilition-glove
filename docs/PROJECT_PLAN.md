@@ -22,5 +22,5 @@ Each record includes elapsed duration, completed repetitions, mode (`simulation`
 ## Open decisions
 
 - **Firmware and safety:** Saleh to confirm current firmware, exact ESP32 board variant, PCA9685 configuration, available sensors, and the device-owned limits and stop/reset behavior. Agree on exercise definitions and physical repetition counting before the pilot.
-- **Transport:** Choose a Wi-Fi topology, addressing and trust approach, message framing, and connection-loss behavior after testing the actual iPhone and ESP32. Direct Bluetooth in iPhone Safari and access from hosted HTTPS to unsecured local HTTP or WebSocket endpoints remain unverified.
+- **Transport:** Evaluate candidate transports on the intended phones and ESP32. If Wi-Fi is selected, agree on topology, addressing and trust. Agree on framing and connection-loss behavior with Saleh. Direct Bluetooth in iPhone Safari and access from hosted HTTPS to unsecured local HTTP or WebSocket endpoints remain unverified.
 - **Accounts and records:** Choose the Supabase sign-in method, whether and how pre-sign-in records can be associated with an account, and the retention/deletion rules before enabling sync.

@@ -1,6 +1,12 @@
-# Team 5 glove companion app
+# Team 05 glove repository
 
-## Scope
+## Shared workspace
+
+- Follow the [team workflow](docs/TEAM_WORKFLOW.md) for ownership and branches. Coordinate cross-directory changes with the affected team members.
+- Embedded guidance lives in [firmware/AGENTS.md](firmware/AGENTS.md). Use `hardware/` for component records and bench evidence, `cad/` for mechanical design, and `docs/` for shared plans, requirements and progress.
+- The companion application is a cross-platform, mobile-first Progressive Web Application targeting iOS and Android. Prioritize iPhone design and testing. Justify any platform-specific dependency.
+
+## Application scope
 
 - The current phase is frontend foundation and design preview. Simulator execution and IndexedDB are next, followed by Supabase accounts and sync. PWA packaging, real-device tests, and hardware integration come later.
 - Build an iPhone-first responsive PWA with Android browser support and a Home Screen install path. Native iOS distribution and paid Apple Developer membership are out of scope. Use free tiers where practical and do not create paid resources.

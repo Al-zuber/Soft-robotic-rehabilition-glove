@@ -1,6 +1,19 @@
 # Soft-robotic-rehabilition-glove
 
-Team 5's iPhone-first web app is for a hand-model prototype covering the thumb, index, and middle fingers. The current frontend lets you explore the exercise and account screens as design previews. Alzuber owns the app, data, and UI. Saleh owns ESP32 firmware.
+Team 05 is developing a soft robotic glove and a cross-platform, mobile-first Progressive Web Application (PWA) for configuring exercises and reviewing sessions. The prototype covers the thumb, index and middle fingers on an articulated hand model only. The app targets iOS and Android, with iPhone first for design and testing. Commit `3b85817` delivers the browser-based frontend design preview.
+
+## Team and repository
+
+| Directory | Purpose and responsibility |
+| --- | --- |
+| [frontend/](frontend/) | Alzuber Mohammed Alabdali owns the companion application and UI/UX. |
+| [backend/](backend/README.md) | Alzuber owns backend and database development. Supabase implementation is planned. |
+| [firmware/](firmware/README.md) | Saleh Abbas develops ESP32 firmware here, including servo control, calibration, sensor processing and firmware safety. |
+| [hardware/](hardware/README.md) | Musa Ahmad Abdullahi owns the mechanism, motors, tendons, power and hardware. Berk Yağız Kalafat owns electrical testing, hardware–software integration and coordination. |
+| [cad/](cad/README.md) | Musa leads mechanical design with CAD contributions from Alzuber. |
+| [docs/](docs/) | Shared plans, interfaces and validation. Alzuber tracks progress. Soad Abadi owns biomedical research, ergonomics, safety requirements and validation. |
+
+Saleh can begin in the firmware workspace while Alzuber develops the app. Review the [proposed communication contract](docs/DEVICE_PROTOCOL_DRAFT.md) together before connecting them. Keep `main` stable and work on `develop-app`, `develop-firmware` or the optional `develop-hardware` branch. See the [team workflow](docs/TEAM_WORKFLOW.md) and [integration checklist](docs/INTEGRATION_CHECKLIST.md).
 
 ## Run on Windows
 
