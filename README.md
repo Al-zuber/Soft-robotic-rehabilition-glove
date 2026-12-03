@@ -1,6 +1,6 @@
 # Soft-robotic-rehabilition-glove
 
-Team 05 is developing a soft robotic glove and a cross-platform, mobile-first Progressive Web Application (PWA) for configuring exercises and reviewing sessions. The prototype covers the thumb, index and middle fingers on an articulated hand model only. The app targets iOS and Android, with iPhone first for design and testing. Commit `3b85817` delivers the browser-based frontend design preview.
+Team 05 is developing a soft robotic glove and a cross-platform, mobile-first Progressive Web Application (PWA) for configuring exercises and reviewing sessions. The prototype covers the thumb, index and middle fingers on an articulated hand model only. The app targets iOS and Android, with iPhone first for design and testing. The app runs timed simulations and keeps session records in this browser’s IndexedDB.
 
 ## Team and repository
 
@@ -50,11 +50,21 @@ From `frontend/` in PowerShell:
 ```powershell
 npm.cmd run lint
 npm.cmd run typecheck
+npm.cmd test
 npm.cmd run build
 ```
 
+The automated browser suite uses installed desktop Chrome and a temporary local profile. Set `CHROME_PATH` to use another Chromium executable.
+
+## Try a simulated session
+
+1. Open **Exercise**, select fingers and set a target of 2. Select **Start simulation**. Each simulated repetition takes two seconds.
+2. Let the target finish, or select **Stop**. Check the counters and reason in the summary, then select **Save session**.
+3. Open the session in **History**, select **Progress**, then reload or reopen the same URL in the same browser profile. Results awaiting Save can also be reopened from History.
+4. Start another simulation and leave the session screen or reload. Check History for an interrupted record. To exercise fault reporting, expand **Simulator test controls** during a run.
+
 ## Current scope
 
-Exercise setup opens a design preview. Session execution and local records come next. Authentication forms validate locally with submissions unavailable. Firmware, sensors, and iPhone-to-ESP32 connectivity remain unconfirmed. Home Screen installation and offline app-shell support are planned. Local HTTP testing on an iPhone checks the UI only. Service-worker and offline verification require the later PWA phase.
+Sessions simulate activity for the selected fingers. Timing and repetition counts describe the simulator only. Local records belong to the current browser profile and origin. Clearing site data removes them. Authentication forms validate locally with submissions unavailable. Firmware, sensors, and iPhone-to-ESP32 connectivity remain unconfirmed. Home Screen installation and offline app-shell support are planned. Local HTTP testing can exercise the simulator and storage on that browser origin. Service-worker and offline verification require the later PWA phase.
 
 See the [project plan](docs/PROJECT_PLAN.md) and [progress log](docs/PROGRESS.md).

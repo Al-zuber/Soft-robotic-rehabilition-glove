@@ -1,3 +1,5 @@
+import { Button } from '../ui'
+import { controller, useSession } from '../../app/sessions'
 import { Hand, History, House, Settings, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
@@ -10,12 +12,15 @@ const tabs = [
 ]
 
 export function AppLayout() {
+  const session = useSession()
   const { pathname } = useLocation()
   const previousPath = useRef(pathname)
   const main = useRef<HTMLElement>(null)
 
   useEffect(() => {
     if (previousPath.current === pathname) return
+    const record = controller.snapshot().record
+    if (record && pathname !== '/exercise/session/' + record.id) controller.interrupt()
     previousPath.current = pathname
     window.scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })
@@ -34,6 +39,10 @@ export function AppLayout() {
         </div>
       </header>
       <main className="shell-width app-main" id="main-content" ref={main} tabIndex={-1}>
+        {session.phase === 'ended' && session.error && !pathname.startsWith('/exercise') &&
+          <div className="notice" role="alert">{session.error}
+            <Button disabled={session.writing} onClick={() => controller.retry()}>Retry checkpoint</Button>
+          </div>}
         <Outlet />
       </main>
       <nav className="bottom-nav" aria-label="Main navigation">

@@ -1,17 +1,18 @@
 # Screen flow
 
-**Home → Exercise setup → Active session preview → Session summary preview → History**
+**Home → Exercise setup → Active session → Session summary → Save → History → Progress**
 
-Home, Exercise, History, and Settings are the bottom tabs. Home links directly to device setup. History contains Progress. Stop navigates from the active design preview to the summary without sending any command or creating a record.
+Home, Exercise, History, and Settings remain the bottom tabs.
 
 | Screen | Content and actions |
 | --- | --- |
-| Home | Show Simulation preview status, a Set up exercise action, and an empty recent-session area. |
-| Device status | Show the simulated device and its availability. Physical status becomes actionable after the connectivity and firmware gates pass. |
-| Exercise setup | Choose thumb, index, and middle fingers and enter a repetition target. Continue opens the active-session design preview with valid settings. |
-| Active session | Show the selected fingers, target, static progress, elapsed time, and preview status. Stop opens the summary. In the simulator phase, progress, timing, and stop handling will come from session state. |
-| Session summary | Preview duration, repetitions, selected fingers, completion reason, and source. Link to History or Edit setup. Recorded outcomes and save status come with persistence. |
-| History and Progress | Show empty states and a missing-session fallback. With persistence, open saved sessions from the list and chart daily session count and completed repetitions, grouped by start date in the phone's local time zone. |
-| Account and settings | Show prototype status and planned account and sync capabilities. Login, signup, and password reset validate locally as previews. Connect them to Supabase in the account phase. |
+| Home | Open exercise or device setup and revisit recent local sessions. |
+| Device setup | Simulation is available for thumb, index and middle fingers. Physical mode awaits a validated connection and firmware contract. |
+| Exercise setup | Select one or more fingers and 1–30 repetitions. Start creates an initial local checkpoint before the timer runs. |
+| Active session | See the running status, simulated repetitions, target, elapsed time, and selected fingers. Stop ends the run. Reaching the target ends it automatically. Expand the simulator test controls to report a fault or safety stop. |
+| Session summary | Review the reason, duration, repetitions, selected fingers, and reported simulator events. Save places the record in History and includes it in Progress. Edit setup carries the finger selection and target forward. |
+| History and details | Open a saved result to see its full session details. Results awaiting save open their summary. |
+| Progress | View total saved sessions, simulated repetitions, and daily charts grouped by the local start date. |
+| Settings and accounts | Login, signup, and password reset validate locally as previews. Supabase integration belongs to Phase 3. |
 
-In the simulator phase, leaving or reloading an active session will create or recover an interrupted record. In a future physical session, leaving or losing the connection requires device-side stopping behavior and reconciliation. Physical stop confirmation must come from the device.
+Leaving or hiding the active screen interrupts the simulation and saves its latest progress. After an abrupt closure, History recovers an expired checkpoint. Starting another session always requires the Start control.

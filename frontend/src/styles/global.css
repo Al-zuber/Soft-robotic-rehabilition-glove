@@ -129,6 +129,8 @@ html { scroll-padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 1rem
 .button--secondary:hover { background: var(--accent-soft); }
 .button--danger { background: var(--danger); color: white; min-width: min(100%, 7rem); }
 .button--danger:hover { background: var(--danger-hover); }
+button:disabled { opacity: .55; cursor: default; }
+details > summary { min-height: 44px; padding-block: .65rem; color: var(--accent); cursor: pointer; font-weight: 650; }
 .text-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 
 .form-stack { display: grid; gap: 1.25rem; }

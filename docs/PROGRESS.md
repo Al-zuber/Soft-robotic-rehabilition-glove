@@ -26,17 +26,25 @@
 - Checked invalid finger and repetition selections, settings carried through Preview and Edit setup, preview reload, Stop to summary, empty History and Progress, missing records, and invalid preview links. Login, signup, and reset validated locally with zero network submissions. Chrome reported no runtime errors.
 - Narrow input focus was checked in Chrome. Actual iPhone Safari, the iPhone keyboard and safe areas, and Android browser behavior still require real-device verification.
 
-## Pending
+## Phase 2. Simulator and local persistence
 
-| Area | Status | Test evidence |
-| --- | --- | --- |
-| Simulator and IndexedDB history | Next phase | Execution and persistence are pending. |
-| Supabase accounts and record sync | Planned | Project setup, migrations, and access checks are pending. |
-| PWA packaging and real-device UI checks | Later phase | Installation and offline support remain planned. |
-| Physical connection and firmware integration | Pending hardware and firmware confirmation | No iPhone-to-ESP32 connection or physical hand-model test has been performed in this phase. |
+- Implemented on the local `develop-app` branch from `afb78df`. Alzuber owns the application work. The firmware contract remains a proposal for joint review with Saleh.
+- Start validates the existing finger and repetition settings and reserves a session in IndexedDB. The simulator reports elapsed time and cumulative repetitions. Manual stop, target completion, simulated fault, simulated safety stop and interruption end the timer. The summary retains the configuration, timestamps, counters, reason and simulator events.
+- Each repetition takes two seconds of simulated time. This is a UI testing convention. Counts describe software activity and carry no physical measurement or clinical interpretation.
+- History exposes saved sessions and recoverable results awaiting Save. Home shows recent results. Progress counts saved sessions and completed simulated repetitions by local start date, including partial sessions.
+- One random 128-bit ID follows the record through checkpoints and retries. A unique active index prevents simultaneous starts across tabs. Leaving the active screen or hiding the document interrupts and saves. After an abrupt closure, History or a new Start recovers a stale five-second lease at the last committed checkpoint. Missing time in the gap is excluded.
+- Initial storage failure prevents start. A failed progress checkpoint interrupts the simulation. A failed final write preserves the result in memory for retry while the tab stays open. Browser profile, origin, quota and site-data retention govern local availability.
+
+### Verification
+
+- From `frontend/`, `npm.cmd run lint`, `npm.cmd run typecheck`, and `npm.cmd run build` passed. `npm.cmd test` passed all six browser tests with zero failures or uncaught page errors. All 24 relative Markdown links checked in the root guidance, README and shared documents resolved.
+- The delayed-start test interrupted a pending reservation before the device ran, checked rejected configurations, and verified that concurrent saves of its ID left one record.
+- Used Node 24.12.0 on Windows with headless desktop Chrome 158.0.8127.88 on loopback. The browser suite uses real IndexedDB and a temporary persistent profile to close Chrome fully, relaunch it, reopen a saved detail URL, and verify the recorded totals after reload.
+- Exercised Configure → Start → automatic finish or manual Stop → Summary → Save → History, detail and Progress. Checked live time and counts, finger selection, interrupted navigation, loss of the final reload write, both simulator event types, duplicate starts across tabs, invalid input, and retries after injected storage errors.
+- Checked horizontal overflow at 320 CSS pixels on setup and the active screen, at 1440 on session detail, and at 320, 390, 768 and 1440 on summary and Progress. These are desktop viewports. Actual iPhone Safari, Android Chrome, Home Screen mode and physical hand-model operation remain unverified.
 
 ## Next task
 
-Implement a typed simulated device and explicit session transitions for start, stop, finish, interruption, and faults. Assign stable session IDs, persist session records in IndexedDB, and connect History and Progress to stored records. Test the configure → start → stop or finish → save → view history flow, including reload and fault handling.
+Begin Phase 3 by agreeing on the Supabase sign-in method and explicit account association for anonymous local records. Then implement owner-scoped session schema and row-level security migrations in `backend/supabase/migrations/`. Verify isolation between two accounts and idempotent retries for one owner/session ID before enabling optional uploads.
 
-Physical integration is gated on Saleh's confirmation of the board, firmware, sensors, and independent safeguards, agreement on the device contract, and a real iPhone connectivity test from the intended PWA context. These decisions can proceed alongside the simulator phase.
+PWA installation, offline app-shell caching and real-phone checks follow in Phase 4. Physical integration requires a jointly approved contract and a real iPhone-to-ESP32 connectivity test.

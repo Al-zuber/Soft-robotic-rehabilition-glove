@@ -1,6 +1,6 @@
 # Device protocol draft
 
-**Proposed contract. Firmware approval is pending.** Use this as a logical contract for the next simulator phase and discussion with Saleh. The frontend design preview sends no messages. Message encoding, transport, timing, motion parameters, and safety limits require separate agreement before physical integration.
+**Proposed contract. Firmware approval is pending.** Use this as a logical contract for discussion with Saleh. The browser simulator uses in-process reports and sends no physical device messages. Message encoding, transport, timing, motion parameters, and safety limits require separate agreement before physical integration.
 
 ## Proposed messages
 

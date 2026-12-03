@@ -6,7 +6,7 @@ import { HomePage } from '../features/dashboard/HomePage'
 import { DevicePage } from '../features/device/DevicePage'
 import { ExercisePage } from '../features/exercises/ExercisePage'
 import { HistoryPage, ProgressPage, SessionDetailPage } from '../features/history/HistoryPages'
-import { SessionPreviewPage, SummaryPreviewPage } from '../features/sessions/SessionPreviewPages'
+import { ActiveSessionPage, SummaryPage } from '../features/sessions/SessionPages'
 import { SettingsPage } from '../features/settings/SettingsPage'
 
 function NotFoundPage() {
@@ -25,8 +25,8 @@ export function App() {
           <Route index element={<HomePage />} />
           <Route path="device" element={<DevicePage />} />
           <Route path="exercise" element={<ExercisePage />} />
-          <Route path="exercise/preview" element={<SessionPreviewPage />} />
-          <Route path="exercise/summary" element={<SummaryPreviewPage />} />
+          <Route path="exercise/session/:id" element={<ActiveSessionPage />} />
+          <Route path="exercise/summary/:id" element={<SummaryPage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="history/progress" element={<ProgressPage />} />
           <Route path="history/:sessionId" element={<SessionDetailPage />} />

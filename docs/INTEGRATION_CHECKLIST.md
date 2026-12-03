@@ -11,12 +11,12 @@ The frontend design preview was delivered in `3b85817`. Below, unchecked **Plann
 - [ ] Coordinate power isolation, physical E-stop and other safety mechanisms with Musa and Berk.
 - [ ] Establish basic servo control on the hand-model fixture under approved bench conditions.
 
-## Stage 2. Application simulation — planned
+## Stage 2. Application simulation — verified in desktop Chrome
 
-- [ ] Implement the typed device adapter and simulated device.
-- [ ] Implement the session state controller, timing and repetition counting.
-- [ ] Save sessions in IndexedDB, including interruption and completion.
-- [ ] Connect History and Progress to saved records and verify them after reload.
+- [x] Implement the typed device adapter and simulated device.
+- [x] Implement the session state controller, timing and repetition counting.
+- [x] Save sessions in IndexedDB, including interruption and completion.
+- [x] Connect History and Progress to saved records and verify them after reload.
 
 ## Stage 3. Communication agreement — planned
 

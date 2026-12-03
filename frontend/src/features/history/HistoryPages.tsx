@@ -1,104 +1,80 @@
 import { ChartNoAxesColumnIncreasing, History } from 'lucide-react'
 import { Link, NavLink, useParams } from 'react-router'
-import { ButtonLink, Card, EmptyState, PageHeading } from '../../components/ui'
-import type { Finger } from '../../types/exercise'
-
-type HistoryRecord = {
-  id: string
-  exercise: string
-  dateLabel: string
-  duration: string
-  repetitions: number
-  fingers: Finger[]
-  completionReason: string
-  source: string
-}
-
-const records: readonly HistoryRecord[] = []
+import { refreshRecords, useRecords } from '../../app/sessions'
+import { Button, ButtonLink, Card, EmptyState, PageHeading } from '../../components/ui'
+import { reasonLabels, type SessionRecord } from '../../services/session/record'
+import { SessionFacts } from '../sessions/SessionPages'
 
 function HistoryNavigation() {
-  return (
-    <nav className="section-tabs" aria-label="History views">
-      <NavLink to="/history" end><History size={18} aria-hidden="true" /> Sessions</NavLink>
-      <NavLink to="/history/progress"><ChartNoAxesColumnIncreasing size={18} aria-hidden="true" /> Progress</NavLink>
-    </nav>
-  )
+  return <nav className="section-tabs" aria-label="History views">
+    <NavLink to="/history" end><History size={18} /> Sessions</NavLink>
+    <NavLink to="/history/progress"><ChartNoAxesColumnIncreasing size={18} /> Progress</NavLink>
+  </nav>
 }
 
-function SessionList({ sessions }: { sessions: readonly HistoryRecord[] }) {
-  if (!sessions.length) {
-    return (
-      <EmptyState icon={<History size={22} />} title="No sessions yet" description="Your sessions will appear here once local recording is available.">
-        <ButtonLink to="/exercise" variant="secondary">Set up exercise</ButtonLink>
-      </EmptyState>
-    )
-  }
+function ReadStatus({ loading, error }: { loading: boolean; error: string }) {
+  return <p role="status">{error || (loading && 'Loading local records…')} {error && <Button onClick={refreshRecords}>Retry</Button>}</p>
+}
 
-  return (
-    <ul className="record-list">
-      {sessions.map((session) => (
-        <li key={session.id}>
-          <Link to={`/history/${encodeURIComponent(session.id)}`} className="text-link">{session.exercise} · {session.dateLabel}</Link>
-          <p>{session.source} · {session.repetitions} reps</p>
-        </li>
-      ))}
-    </ul>
-  )
+export function SessionList({ recent = false }: { recent?: boolean }) {
+  const catalog = useRecords()
+  if (catalog.loading || catalog.error) return <ReadStatus {...catalog} />
+  const records = recent ? catalog.records.slice(0, 3) : catalog.records
+  if (!records.length) return <EmptyState icon={<History size={22} />} title="No sessions yet" description="Start a simulation to record activity on this browser.">
+    <ButtonLink to="/exercise" variant="secondary">Set up exercise</ButtonLink></EmptyState>
+  return <ul className="record-list">{records.map(row => <li key={row.id}>
+    <Link className="text-link" to={row.saved ? '/history/' + row.id : '/exercise/summary/' + row.id}>
+      {row.saved ? row.exercise : 'Review unsaved result'} · {new Date(row.startedAt).toLocaleString()}
+    </Link>
+    <p>Simulation · {row.repetitions} of {row.repetitionTarget} reps · {reasonLabels[row.reason!]}</p>
+  </li>)}</ul>
 }
 
 export function HistoryPage() {
-  return (
-    <div className="page-stack">
-      <PageHeading title="History">Review recorded sessions and activity over time.</PageHeading>
-      <HistoryNavigation />
-      <Card><SessionList sessions={records} /></Card>
-    </div>
-  )
+  return <div className="page-stack"><PageHeading title="History">Sessions and results awaiting save on this browser.</PageHeading>
+    <HistoryNavigation /><Card><SessionList /></Card></div>
+}
+
+function DailyActivity({ records }: { records: SessionRecord[] }) {
+  const days = new Map<string, { sessions: number; reps: number }>()
+  let total = 0
+  for (const row of records) {
+    const date = new Date(row.startedAt).toLocaleDateString()
+    const day = days.get(date) ?? { sessions: 0, reps: 0 }
+    day.sessions++
+    day.reps += row.repetitions
+    total += row.repetitions
+    days.set(date, day)
+  }
+  const entries = [...days.entries()]
+  const peak = { sessions: 1, reps: 1 }
+  for (const [, day] of entries) {
+    peak.sessions = Math.max(peak.sessions, day.sessions)
+    peak.reps = Math.max(peak.reps, day.reps)
+  }
+  return <><dl className="detail-grid"><div><dt>Saved sessions</dt><dd>{records.length}</dd></div>
+    <div><dt>Simulated repetitions</dt><dd>{total}</dd></div></dl>
+    {(['sessions', 'reps'] as const).map(key => <Card key={key} className="form-stack">
+      <h2>{key === 'sessions' ? 'Sessions per day' : 'Completed repetitions per day'}</h2>
+      {entries.map(([date, day]) => <div key={date}><div className="card-line"><span>{date}</span><strong>{day[key]}</strong></div>
+        <progress aria-label={date + ' ' + key} value={day[key]} max={peak[key]} /></div>)}
+    </Card>)}</>
 }
 
 export function ProgressPage() {
-  return (
-    <div className="page-stack">
-      <PageHeading title="Progress">See session count and completed repetitions over time.</PageHeading>
-      <HistoryNavigation />
-      <Card>
-        <EmptyState
-          icon={<ChartNoAxesColumnIncreasing size={22} />}
-          title="No activity to chart yet"
-          description="Charts will use completed repetitions and session counts from recorded sessions."
-        />
-      </Card>
-    </div>
-  )
+  const catalog = useRecords()
+  const saved = catalog.records.filter(row => row.saved)
+  return <div className="page-stack"><PageHeading title="Progress">Saved simulation activity by local start date.</PageHeading>
+    <HistoryNavigation />{catalog.loading || catalog.error ? <ReadStatus {...catalog} /> : saved.length
+      ? <DailyActivity records={saved} /> : <Card><EmptyState title="No activity to chart yet" description="Save a simulation to see daily activity." /></Card>}</div>
 }
 
 export function SessionDetailPage() {
   const { sessionId } = useParams()
-  const session = records.find(({ id }) => id === sessionId)
-
-  if (!session) {
-    return (
-      <Card>
-        <EmptyState heading="h1" icon={<History size={22} />} title="Session unavailable" description="There is no stored session for this link.">
-          <ButtonLink to="/history" variant="secondary">View history</ButtonLink>
-        </EmptyState>
-      </Card>
-    )
-  }
-
-  return (
-    <div className="page-stack">
-      <PageHeading title={session.exercise}>{session.dateLabel}</PageHeading>
-      <Card className="form-stack">
-        <dl className="detail-grid">
-          <div><dt>Duration</dt><dd>{session.duration}</dd></div>
-          <div><dt>Completed repetitions</dt><dd>{session.repetitions}</dd></div>
-          <div><dt>Fingers</dt><dd>{session.fingers.join(', ')}</dd></div>
-          <div><dt>Completion reason</dt><dd>{session.completionReason}</dd></div>
-          <div><dt>Source</dt><dd>{session.source}</dd></div>
-        </dl>
-        <div className="actions"><ButtonLink to="/history" variant="secondary">View history</ButtonLink></div>
-      </Card>
-    </div>
-  )
+  const catalog = useRecords()
+  if (catalog.loading || catalog.error) return <ReadStatus {...catalog} />
+  const record = catalog.records.find(row => row.saved && row.id === sessionId)
+  return <div className="page-stack">{record ? <><PageHeading title="Session details">Saved on this browser.</PageHeading>
+    <SessionFacts record={record} /></> : <PageHeading title="Session unavailable">There is no saved session for this link.</PageHeading>}
+    <div className="actions"><ButtonLink to="/history" variant="secondary">View history</ButtonLink></div></div>
 }

@@ -9,7 +9,7 @@ export function DevicePage() {
         <span className="icon-tile"><Radio size={21} aria-hidden="true" /></span>
         <div className="mode-copy">
           <div className="card-line"><h2>Simulation</h2><StatusBadge>Selected</StatusBadge></div>
-          <p>Explore exercise setup and the session design preview. No device is moving.</p>
+          <p>Run a timed exercise in this browser. All repetitions and events come from the simulator.</p>
         </div>
       </Card>
       <Card className="mode-card">

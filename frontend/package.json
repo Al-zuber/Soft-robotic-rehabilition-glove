@@ -3,9 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "^22.13.0 || >=24.0.0" },
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
   "scripts": {
     "dev": "vite",
+    "test": "node --test src/test/*.test.mjs",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint src eslint.config.js vite.config.ts",
     "typecheck": "tsc --noEmit"
@@ -23,6 +26,7 @@
     "@vitejs/plugin-react": "^6.0.0",
     "eslint": "^10.0.0",
     "eslint-plugin-react-hooks": "^7.0.0",
+    "playwright-core": "^1.65.1",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.48.0",
     "vite": "^8.0.0"

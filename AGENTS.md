@@ -8,7 +8,7 @@
 
 ## Application scope
 
-- The current phase is frontend foundation and design preview. Simulator execution and IndexedDB are next, followed by Supabase accounts and sync. PWA packaging, real-device tests, and hardware integration come later.
+- The frontend implements simulation and IndexedDB local records. The next app phase adds Supabase accounts and optional sync. PWA packaging, real-device tests, and hardware integration come later.
 - Build an iPhone-first responsive PWA with Android browser support and a Home Screen install path. Native iOS distribution and paid Apple Developer membership are out of scope. Use free tiers where practical and do not create paid resources.
 - Start with a visibly labelled simulation. The physical prototype covers the thumb, index, and middle fingers on a hand model. Alzuber owns the app, data, and UI. Saleh owns the ESP32 firmware.
 - Keep the cloud off the motor-control path. A physical glove must enforce safety in firmware and hardware independently of the app. Display commanded targets and measured values with distinct labels. Measurements require a confirmed sensor source.
@@ -25,5 +25,5 @@
 ## Verification
 
 - For documentation, review links, requirements, and claims against repository evidence. Update [progress](docs/PROGRESS.md) with what is planned, implemented, and tested.
-- From `frontend/`, run `npm.cmd run lint`, `npm.cmd run typecheck`, and `npm.cmd run build`. Run focused tests when available. Record the devices and browser modes used to verify changed flows.
+- From `frontend/`, run `npm.cmd run lint`, `npm.cmd run typecheck`, and `npm.cmd run build`. Run `npm.cmd test` for the simulator and persistence browser suite. Record the devices and browser modes used to verify changed flows.
 - Record simulation, phone browser checks, and physical hand-model runs separately. Claim hardware results only for tests actually performed on hardware.
