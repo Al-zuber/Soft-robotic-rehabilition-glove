@@ -8,12 +8,14 @@
   },
   "scripts": {
     "dev": "vite",
-    "test": "node --test src/test/*.test.mjs",
+    "test": "node --test --test-concurrency=1 src/test/*.test.mjs",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint src eslint.config.js vite.config.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:supabase": "node src/test/supabase.integration.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^0.511.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

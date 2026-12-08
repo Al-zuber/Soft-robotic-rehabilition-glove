@@ -23,8 +23,10 @@ export function duration(ms: number) {
 }
 
 export interface SessionRepository {
-  begin(record: SessionRecord): Promise<void>
-  checkpoint(record: SessionRecord): Promise<void>
-  save(id: string): Promise<void>
-  list(): Promise<SessionRecord[]>
+  begin(record: SessionRecord, owner?: string): Promise<void>
+  checkpoint(record: SessionRecord, owner?: string): Promise<void>
+  save(id: string, owner?: string): Promise<void>
+  list(owner?: string): Promise<SessionRecord[]>
 }
+
+export const guestOwner = 'guest'

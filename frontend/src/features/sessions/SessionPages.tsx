@@ -4,6 +4,7 @@ import { Button, ButtonLink, Card, EmptyState, PageHeading, StatusBadge } from '
 import { controller, refreshRecords, simulator, useRecords, useSession } from '../../app/sessions'
 import { duration, reasonLabels, type SessionRecord } from '../../services/session/record'
 import { indexedSessions } from '../../services/storage/indexedSessions'
+import { currentOwner, useAuth } from '../../services/cloud/auth'
 import { setupLink } from '../exercises/exerciseSetup'
 
 export function SessionFacts({ record }: { record: SessionRecord }) {
@@ -24,12 +25,17 @@ export function SessionFacts({ record }: { record: SessionRecord }) {
 
 export function ActiveSessionPage() {
   const { id } = useParams()
-  const { record, phase, error } = useSession()
+  const { record, phase, error, owner } = useSession()
+  useAuth()
   if (!record || record.id !== id || phase === 'idle') return <Card><EmptyState heading="h1" title="Simulation inactive"
     description={error || 'Check History for the latest checkpoint. Recovery after an unexpected closure can take five seconds.'}>
     <ButtonLink to="/history">View history</ButtonLink><ButtonLink to="/exercise" variant="secondary">Set up exercise</ButtonLink>
   </EmptyState></Card>
   if (phase === 'ended') return <Navigate replace to={`/exercise/summary/${id}`} />
+  if (owner !== currentOwner()) return <Card className="form-stack">
+    <PageHeading title="Simulation in progress">The account changed. This simulation still belongs to the profile that started it.</PageHeading>
+    <Button variant="danger" onClick={() => controller.interrupt()}>Stop simulation</Button>
+  </Card>
   return <div className="page-stack">
     <PageHeading title="Active session">{record.exercise}</PageHeading>
     <p className="notice">Simulation only · Leaving this screen or hiding the tab interrupts the session.</p>
@@ -55,13 +61,15 @@ export function SummaryPage() {
   const navigate = useNavigate()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const current = live.record?.id === id && live.phase === 'ended'
+  useAuth()
+  const owner = currentOwner()
+  const current = live.owner === owner && live.record?.id === id && live.phase === 'ended'
   const record = catalog.records.find(row => row.id === id) ?? (current ? live.record : null)
   async function save() {
     if (!record || saving) return
     setSaving(true)
     try {
-      await indexedSessions.save(record.id)
+      await indexedSessions.save(record.id, owner)
       await refreshRecords()
       navigate('/history')
     } catch { setError('Save failed. Keep this tab open and try again.') }

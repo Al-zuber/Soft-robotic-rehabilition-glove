@@ -184,3 +184,5 @@ progress::-webkit-progress-value { border-radius: 1rem; background: var(--accent
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.account-email { overflow-wrap: anywhere; }

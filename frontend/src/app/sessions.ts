@@ -2,10 +2,11 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { SimulatedDevice } from '../services/device/simulator'
 import { SessionController } from '../services/session/controller'
 import type { SessionRecord } from '../services/session/record'
-import { indexedSessions } from '../services/storage/indexedSessions'
+import { indexedSessions, subscribeLocal } from '../services/storage/indexedSessions'
+import { currentOwner, subscribeAuth } from '../services/cloud/auth'
 
 export const simulator = new SimulatedDevice()
-export const controller = new SessionController(simulator, indexedSessions)
+export const controller = new SessionController(simulator, indexedSessions, currentOwner)
 export const useSession = () => useSyncExternalStore(controller.subscribe, controller.snapshot)
 const interrupt = () => controller.interrupt()
 window.addEventListener('pagehide', interrupt)
@@ -20,18 +21,30 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
 let catalog: { records: SessionRecord[]; loading: boolean; error: string } = { records: [], loading: true, error: '' }
 const listeners = new Set<() => void>()
 let revision = 0
+let owner = currentOwner()
+function updateCatalog(next: typeof catalog) {
+  catalog = next
+  for (const listener of listeners) listener()
+}
 export async function refreshRecords() {
   const request = ++revision
   try {
-    const records = await indexedSessions.list()
+    const records = await indexedSessions.list(owner)
     if (request !== revision) return
-    catalog = { records, loading: false, error: '' }
+    updateCatalog({ records, loading: false, error: '' })
   } catch {
     if (request !== revision) return
-    catalog = { ...catalog, loading: false, error: 'Local history could not be read. Check browser storage and retry.' }
+    updateCatalog({ ...catalog, loading: false, error: 'Local history could not be read. Check browser storage and retry.' })
   }
-  for (const listener of listeners) listener()
 }
+subscribeAuth(() => {
+  const next = currentOwner()
+  if (next === owner) return
+  owner = next
+  updateCatalog({ records: [], loading: true, error: '' })
+  void refreshRecords()
+})
+subscribeLocal(() => { void refreshRecords() })
 function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => { listeners.delete(listener) }

@@ -1,7 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { AppLayout } from '../components/layout/AppLayout'
 import { ButtonLink, EmptyState } from '../components/ui'
-import { AuthPage } from '../features/auth/AuthPage'
+import { AuthPage, ConfirmationPage } from '../features/auth/AuthPage'
 import { HomePage } from '../features/dashboard/HomePage'
 import { DevicePage } from '../features/device/DevicePage'
 import { ExercisePage } from '../features/exercises/ExercisePage'
@@ -34,6 +34,8 @@ export function App() {
           <Route path="settings/login" element={<AuthPage key="login" mode="login" />} />
           <Route path="settings/signup" element={<AuthPage key="signup" mode="signup" />} />
           <Route path="settings/reset" element={<AuthPage key="reset" mode="reset" />} />
+          <Route path="settings/confirm" element={<ConfirmationPage />} />
+          <Route path="settings/update-password" element={<AuthPage key="update" mode="update" />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

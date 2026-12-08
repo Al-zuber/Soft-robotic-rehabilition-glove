@@ -7,7 +7,7 @@ Team 05 is developing a soft robotic glove and a cross-platform, mobile-first Pr
 | Directory | Purpose and responsibility |
 | --- | --- |
 | [frontend/](frontend/) | Alzuber Mohammed Alabdali owns the companion application and UI/UX. |
-| [backend/](backend/README.md) | Alzuber owns backend and database development. Supabase implementation is planned. |
+| [backend/](backend/README.md) | Alzuber owns Supabase Auth, the session schema and access policies. |
 | [firmware/](firmware/README.md) | Saleh Abbas develops ESP32 firmware here, including servo control, calibration, sensor processing and firmware safety. |
 | [hardware/](hardware/README.md) | Musa Ahmad Abdullahi owns the mechanism, motors, tendons, power and hardware. Berk Yağız Kalafat owns electrical testing, hardware–software integration and coordination. |
 | [cad/](cad/README.md) | Musa leads mechanical design with CAD contributions from Alzuber. |
@@ -26,6 +26,8 @@ npm.cmd run dev
 ```
 
 Open `http://localhost:5173/` on the laptop, or use the Local URL printed by Vite.
+
+The simulator runs as a guest with the default configuration. For email accounts and optional sync, follow the [Supabase setup and verification guide](backend/README.md). After signing in, open **Settings** to enable sync, review and confirm a move of saved guest records, or export local history.
 
 ## Test the UI on an iPhone
 
@@ -54,7 +56,7 @@ npm.cmd test
 npm.cmd run build
 ```
 
-The automated browser suite uses installed desktop Chrome and a temporary local profile. Set `CHROME_PATH` to use another Chromium executable.
+The automated browser suite uses installed desktop Chrome and disposable browser profiles. Set `CHROME_PATH` to use another Chromium executable. Account and sync browser tests intercept the Supabase endpoints. Run `npm.cmd run test:supabase` with two confirmed test accounts to verify real sign-in and database isolation.
 
 ## Try a simulated session
 
@@ -65,6 +67,6 @@ The automated browser suite uses installed desktop Chrome and a temporary local 
 
 ## Current scope
 
-Sessions simulate activity for the selected fingers. Timing and repetition counts describe the simulator only. Local records belong to the current browser profile and origin. Clearing site data removes them. Authentication forms validate locally with submissions unavailable. Firmware, sensors, and iPhone-to-ESP32 connectivity remain unconfirmed. Home Screen installation and offline app-shell support are planned. Local HTTP testing can exercise the simulator and storage on that browser origin. Service-worker and offline verification require the later PWA phase.
+Sessions simulate activity for the selected fingers. Timing and repetition counts describe the simulator only. Local records are scoped to a guest profile or account on the current browser origin. Signing out keeps those records, and clearing site data removes local copies for all profiles. Opt-in sync sends saved account sessions to Supabase. While the app is open, local recording works offline. Home Screen installation, offline launch, and physical connectivity are later phases.
 
 See the [project plan](docs/PROJECT_PLAN.md) and [progress log](docs/PROGRESS.md).

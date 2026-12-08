@@ -13,6 +13,8 @@ Home, Exercise, History, and Settings remain the bottom tabs.
 | Session summary | Review the reason, duration, repetitions, selected fingers, and reported simulator events. Save places the record in History and includes it in Progress. Edit setup carries the finger selection and target forward. |
 | History and details | Open a saved result to see its full session details. Results awaiting save open their summary. |
 | Progress | View total saved sessions, simulated repetitions, and daily charts grouped by the local start date. |
-| Settings and accounts | Login, signup, and password reset validate locally as previews. Supabase integration belongs to Phase 3. |
+| Settings and accounts | Continue as Guest, create an email account, confirm it, log in, sign out, or request a recovery link and set a new password. Settings shows the active account, sync state, pending uploads, conflicts, and last successful sync. An account can switch sync on or off, run **Sync now**, and review and confirm a move of saved guest records. Each profile can export its finished local records. |
 
 Leaving or hiding the active screen interrupts the simulation and saves its latest progress. After an abrupt closure, History recovers an expired checkpoint. Starting another session always requires the Start control.
+
+Signing in or switching accounts changes the visible profile in Home, History and Progress. The owner captured at Start keeps the run and result. If another tab changes the sign-in during a run, the active page offers a stop control while hiding the original profile’s session details.

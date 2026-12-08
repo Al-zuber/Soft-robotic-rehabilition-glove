@@ -18,6 +18,27 @@ The frontend design preview was delivered in `3b85817`. Below, unchecked **Plann
 - [x] Save sessions in IndexedDB, including interruption and completion.
 - [x] Connect History and Progress to saved records and verify them after reload.
 
+### Phase 3 account and cloud verification — implemented, partially verified live
+
+Manual hosted checks were completed on December 8, 2026. Phase 3 acceptance remains open. See the [progress log](PROGRESS.md#manual-hosted-verification--december-8-2026).
+
+- [x] Create the ReGrip Supabase project on the Free plan in Frankfurt and configure email authentication with an eight-character minimum password length.
+- [x] Install Supabase CLI 3.5.0, link the project, apply `20261208090000_session_records.sql`, and connect the frontend.
+- [x] Register a real account and synchronize an exercise session with the hosted project. Confirm repeated **Sync Now** operations create no duplicate records.
+- [x] Pass lint, typecheck, production build, all 11 browser tests, and local PostgreSQL security tests during the earlier automated verification.
+- [ ] Verify live two-account isolation and RLS policies, including anonymous access denial. Alzuber deferred the two-account tests until the application is deployed online.
+- [ ] Verify cross-device synchronization.
+- [ ] Verify hosted email confirmation, session restoration, password recovery and the remaining authentication flows.
+
+The [backend guide](../backend/README.md) gives the setup and commands.
+
+### Next application task. Phase 4 — PWA packaging and real-phone testing
+
+- [ ] Package the PWA for Home Screen installation.
+- [ ] Deploy the application over HTTPS.
+- [ ] Verify offline launch, simulated exercise and local record access.
+- [ ] Test on actual iPhone Safari and Android Chrome and record the results in the phone verification table below.
+
 ## Stage 3. Communication agreement — planned
 
 - [ ] Alzuber and Saleh agree on transport, command and response formats, and framing.

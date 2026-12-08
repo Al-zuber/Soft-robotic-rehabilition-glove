@@ -43,8 +43,35 @@
 - Exercised Configure → Start → automatic finish or manual Stop → Summary → Save → History, detail and Progress. Checked live time and counts, finger selection, interrupted navigation, loss of the final reload write, both simulator event types, duplicate starts across tabs, invalid input, and retries after injected storage errors.
 - Checked horizontal overflow at 320 CSS pixels on setup and the active screen, at 1440 on session detail, and at 320, 390, 768 and 1440 on summary and Progress. These are desktop viewports. Actual iPhone Safari, Android Chrome, Home Screen mode and physical hand-model operation remain unverified.
 
-## Next task
+## Phase 3. Accounts and cloud synchronization
 
-Begin Phase 3 by agreeing on the Supabase sign-in method and explicit account association for anonymous local records. Then implement owner-scoped session schema and row-level security migrations in `backend/supabase/migrations/`. Verify isolation between two accounts and idempotent retries for one owner/session ID before enabling optional uploads.
+**Status: Implemented with partial live verification. Phase 3 acceptance remains open.**
 
-PWA installation, offline app-shell caching and real-phone checks follow in Phase 4. Physical integration requires a jointly approved contract and a real iPhone-to-ESP32 connectivity test.
+- Implemented on `develop-app` using the existing simulator and account screens. Supabase provides email/password sign-in, confirmation, recovery, password updates and sign-out. Guest mode works without configuration.
+- IndexedDB v2 migrates Phase 2 rows to the guest profile. Account History, Progress and details use the current owner. A simulation keeps the owner captured at Start. Users can review and confirm a move of saved guest records and export finished records from the active profile.
+- Sync defaults to off for each account on each browser. Enabled sync exchanges finished saved records. A conflicting cloud row keeps its first uploaded version, and a different local version remains available locally. Settings shows pending uploads, conflicts, connection state, failures and the last successful run.
+- Added the `session_records` migration and rollback-only SQL tests for SELECT, INSERT, UPDATE, DELETE, idempotence, owner changes and anonymous access. The separate live integration command requires two confirmed Supabase accounts.
+
+### Local verification
+
+- On Windows with Node 24.22.2 and headless desktop Chrome 158.0.8127.108, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`, and `npm.cmd test` passed. The browser suite passed 11 tests, including all six Phase 2 tests. Account checks covered confirmation and recovery callbacks, logout and cross-tab scope changes, v1 migration and explicit consent, offline saves, idempotent retries, downloads, conflicts, and an owner change during sync and an active run. Auth and Data API calls were intercepted in the browser tests.
+- Checked account and Settings layouts at 320, 390, 768 and 1440 CSS pixels in desktop Chrome. All 31 relative documentation links resolved. A production build with a synthetic secret-format key confirmed that the rejected key and its accompanying project URL were absent from the bundle.
+- PostgreSQL 16.15 passed the migration and rollback-only SQL tests over a loopback connection with local stand-ins for the Supabase Auth schema, roles and JWT helpers. This exercised actual PostgreSQL row-level security.
+- During the initial implementation pass, Docker and the Supabase CLI were unavailable. `npm.cmd run test:supabase` stopped at its configuration check because the project URL, publishable key and two confirmed test accounts were unavailable at the time.
+
+### Manual hosted verification — December 8, 2026
+
+- Created the ReGrip Supabase project on the Free plan in Frankfurt and configured email authentication with an eight-character minimum password length.
+- Installed Supabase CLI 3.5.0, linked the ReGrip project and successfully applied `20261208090000_session_records.sql`.
+- Connected the frontend to the hosted project and successfully tested real account registration and exercise session cloud synchronization.
+- Confirmed that repeated **Sync Now** operations created no duplicate database records.
+
+### Remaining verification
+
+- Live two-account isolation and RLS security checks remain pending. Alzuber deferred the two-account tests until the application is deployed online. Follow the [backend setup and test guide](../backend/README.md).
+- Cross-device synchronization, password recovery and the remaining hosted authentication checks are pending.
+- Real iPhone Safari and Android Chrome checks, including keyboard and touch behavior, remain pending.
+
+## Next task. Phase 4 — PWA packaging and real-phone testing
+
+Package the app for Home Screen installation, deploy it over HTTPS, add offline launch and local recording support, and test on actual iPhone Safari and Android Chrome. Physical integration requires a jointly approved contract and a real iPhone-to-ESP32 connectivity test.

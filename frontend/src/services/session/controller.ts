@@ -1,18 +1,18 @@
 import type { ExerciseSetup } from '../../types/exercise'
 import { exerciseName, parseRepetitionTarget } from '../../features/exercises/exerciseSetup'
 import type { DeviceAdapter, DeviceReport } from '../device/adapter'
-import type { SessionRecord, SessionRepository } from './record'
+import { guestOwner, type SessionRecord, type SessionRepository } from './record'
 
-type State = { phase: 'idle' | 'starting' | 'running' | 'ended'; record: SessionRecord | null; error: string; writing: boolean }
+type State = { phase: 'idle' | 'starting' | 'running' | 'ended'; record: SessionRecord | null; owner: string; error: string; writing: boolean }
 export class SessionController {
-  private state: State = { phase: 'idle', record: null, error: '', writing: false }
+  private state: State = { phase: 'idle', record: null, owner: guestOwner, error: '', writing: false }
   private listeners = new Set<() => void>()
   private writes = Promise.resolve()
   private device: DeviceAdapter
   private repository: SessionRepository
   private cancelled = false
 
-  constructor(device: DeviceAdapter, repository: SessionRepository) {
+  constructor(device: DeviceAdapter, repository: SessionRepository, private readonly getOwner = () => guestOwner) {
     this.device = device
     this.repository = repository
   }
@@ -36,8 +36,9 @@ export class SessionController {
     const record: SessionRecord = { ...setup, fingers: [...setup.fingers], id, exercise: exerciseName, mode: 'simulation',
       startedAt: Date.now(), endedAt: null, elapsedMs: 0, repetitions: 0, events: [], reason: null, saved: false }
     this.cancelled = false
-    this.update({ phase: 'starting', record, error: '' })
-    void this.repository.begin(record).then(() => {
+    const owner = this.getOwner()
+    this.update({ phase: 'starting', record, owner, error: '' })
+    void this.repository.begin(record, owner).then(() => {
       if (this.cancelled) { this.report({ repetitions: 0, elapsedMs: 0, reason: 'interrupted' }); return }
       this.update({ phase: 'running' })
       this.device.start(setup, event => this.report(event))
@@ -68,8 +69,9 @@ export class SessionController {
   }
 
   private persist(record: SessionRecord) {
+    const { owner } = this.state
     if (record.reason) this.update({ writing: true })
-    this.writes = this.writes.then(() => this.repository.checkpoint(record)).then(() => {
+    this.writes = this.writes.then(() => this.repository.checkpoint(record, owner)).then(() => {
       if (record.reason) this.update({ writing: false, error: '' })
     }, () => {
       this.update({ error: 'Local checkpoint failed. Keep this tab open and retry saving the result.',

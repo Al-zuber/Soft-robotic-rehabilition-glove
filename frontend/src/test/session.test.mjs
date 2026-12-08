@@ -11,7 +11,10 @@ let server, base, browser
 const options = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }
 const errors = []
 before(async () => {
-  server = await createServer({ server: { host: '127.0.0.1', port: 0, hmr: false }, logLevel: 'error' })
+  server = await createServer({
+    define: { 'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(''), 'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify('') },
+    server: { host: '127.0.0.1', port: 0, hmr: false }, logLevel: 'error',
+  })
   await server.listen()
   base = server.resolvedUrls.local[0]
   browser = await chromium.launch(options)
@@ -38,6 +41,22 @@ const history = page => page.getByRole('navigation', { name: 'Main navigation' }
 async function fits(page) {
   assert.ok(await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth), page.url())
 }
+
+test('guest mode without Supabase can finish and save while offline', async t => {
+  const context = await browser.newContext()
+  t.after(() => context.close())
+  const page = await openPage(context)
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByText('Guest mode', { exact: true }).waitFor()
+  await page.getByText(/Account services are unavailable/).waitFor()
+  await page.getByRole('link', { name: 'Continue as Guest' }).click()
+  await page.getByRole('link', { name: 'Set up exercise' }).click()
+  await context.setOffline(true)
+  await start(page, 10)
+  await page.getByRole('button', { name: 'Stop', exact: true }).click()
+  await page.getByRole('button', { name: 'Save session' }).click()
+  await page.getByRole('link', { name: /Simulated open and close/ }).waitFor()
+})
 
 test('configure, count, finish, save, reopen Chrome, detail and chart', async () => {
   const profile = await mkdtemp(join(tmpdir(), 'glove-test-'))
