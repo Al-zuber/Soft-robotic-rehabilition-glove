@@ -50,7 +50,7 @@ test('guest mode without Supabase can finish and save while offline', async t =>
   await page.getByText('Guest mode', { exact: true }).waitFor()
   await page.getByText(/Account services are unavailable/).waitFor()
   await page.getByRole('link', { name: 'Continue as Guest' }).click()
-  await page.getByRole('link', { name: 'Set up exercise' }).click()
+  await page.getByRole('region', { name: 'ReGrip' }).getByRole('link', { name: 'Set up exercise' }).click()
   await context.setOffline(true)
   await start(page, 10)
   await page.getByRole('button', { name: 'Stop', exact: true }).click()

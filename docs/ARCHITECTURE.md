@@ -1,9 +1,9 @@
-# Companion app architecture
+# ReGrip architecture
 
 ## Frontend
 
 - Use React, TypeScript, Vite, React Router, and plain CSS in `frontend/`. App setup and routes live in `src/app/`, shared UI in `src/components/`, and screen-specific UI in `src/features/`. Device, session, and IndexedDB modules live in `src/services/`. The app creates one session controller per document.
-- The current foundation provides a responsive browser entry point. The later PWA phase adds a manifest, Home Screen icons, and service-worker caching. Verify installation and offline behavior on the intended secure origin.
+- ReGrip’s standalone manifest and icons are emitted or copied by the Vite production build. Vercel serves the build from `frontend/`. Route rewrites cover the React Router paths and static files keep their own responses. See the [deployment guide](DEPLOYMENT.md).
 - The controller moves from idle to starting, then running after the initial checkpoint commits, then ended on a terminal simulator report. A rejected start returns to idle. A new run requires a deliberate Start. On reload, recover an interrupted record when a local session was in progress. Physical state requires device reconciliation and a new deliberate start before motion.
 
 ## Local persistence and cloud
@@ -17,6 +17,12 @@
 - Sync defaults to off per browser and account. Eligible local records are finished and saved. Enabled sync runs on sign-in, saved results, reconnection or **Sync now**. Each run uses an account-scoped token and cancels queued requests and local merges on account change. The simulator has no cloud dependency.
 - The database uses `(owner_id, session_id)` for idempotent inserts. The first committed cloud row wins for a conflicting ID. A different saved local row stays intact, gets a conflict marker, and is excluded from upload retries. A fresh browser downloads the cloud version. The [backend guide](../backend/README.md) covers configuration and retention.
 
+## Offline shell and updates
+
+- `vite-plugin-pwa` injects the production asset list into the Workbox precache. The published shell includes HTML, both app and Supabase bundles, styles, the manifest and local icons. ReGrip reports offline readiness after the controlling worker checks the precache. Ordinary Vite development has no worker registration.
+- Known app navigations use the versioned cached shell, including local detail URLs. Supabase traffic and email callback navigations go directly to the network. Callback queries reach the original route without creating Cache Storage entries. IndexedDB remains the local session store and each browser origin has its own records.
+- An installed update waits for a user action. ReGrip defers the update and reload controls during runs, pending writes, Auth callbacks and sync. Preparing an update activates the new worker, which removes obsolete ReGrip precache entries. Reload is a separate action in each tab.
+
 ## Device interface
 
 - The typed adapter exposes capabilities, status, start, stop, and progress/end reports. The simulator uses a monotonic clock, two seconds per repetition, and explicit fault and safety-stop test controls. This cadence is a software test setting.
@@ -29,8 +35,8 @@ Alzuber owns the frontend and backend. The cross-platform, mobile-first PWA targ
 
 | Path | Contents |
 | --- | --- |
-| `frontend/` | Companion app. Styles in `src/styles/`, shared types in `src/types/`, future PWA assets in `public/`, and browser tests in `src/test/`. |
-| `frontend/src/services/` | `device/`, `session/`, `storage/`, and `cloud/` modules. |
+| `frontend/` | ReGrip UI, browser tests in `src/test/`, install icons in `public/icons/`, and Vercel project configuration. |
+| `frontend/src/services/` | `device/`, `session/`, `storage/`, `cloud/`, and `pwa/` modules. |
 | `backend/supabase/migrations/` | PostgreSQL schema, ownership constraints and access policies. |
 | `firmware/` | ESP32 firmware owned by Saleh |
 | `hardware/` | Board, wiring, and bench-test records |

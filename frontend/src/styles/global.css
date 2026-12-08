@@ -56,7 +56,7 @@ html { scroll-padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 1rem
 .app-header { background: var(--surface); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
 .header-inner { min-height: 4.25rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; color: var(--ink); font-weight: 750; text-decoration: none; letter-spacing: -.025em; line-height: 1.2; }
-.brand-mark { display: grid; place-items: center; width: 2.35rem; aspect-ratio: 1; flex: none; color: white; background: var(--accent); border-radius: .75rem; }
+.brand-mark { display: block; width: 2.35rem; height: auto; aspect-ratio: 1; flex: none; background: var(--accent); border-radius: .75rem; }
 .team-label { flex: none; color: var(--muted); font-weight: 650; font-size: .875rem; }
 .app-main { padding-top: clamp(1.25rem, 4vw, 2.75rem); padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 1.5rem); }
 .app-main:focus { outline: none; }
@@ -152,7 +152,9 @@ fieldset .field-error { margin-top: .55rem; }
 .form-field input { width: 100%; min-width: 0; min-height: 48px; padding: .6rem .7rem; border: 1px solid #9bafaf; background: var(--surface); color: var(--ink); border-radius: .65rem; font-size: 1rem; }
 .form-field .repetition-input { max-width: 8rem; }
 .form-field input[aria-invalid='true'] { border-color: var(--danger); }
-.notice { display: flex; align-items: flex-start; gap: .6rem; padding: .8rem .95rem; border: 1px solid #c2dfd7; border-radius: .75rem; background: var(--accent-soft); color: #145a4e; }
+.notice { display: flex; align-items: flex-start; gap: .6rem; padding: .8rem .95rem; border: 1px solid #c2dfd7; border-radius: .75rem; background: var(--accent-soft); color: #145a4e; overflow-wrap: anywhere; }
+.app-update { align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 1rem; }
+.app-update p { color: inherit; }
 .notice svg { margin-top: .17rem; }
 .progress-value { color: var(--ink); font-size: 2.75rem; font-weight: 750; letter-spacing: -.05em; line-height: 1; }
 .progress-value span { color: var(--muted); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
@@ -170,7 +172,7 @@ progress::-webkit-progress-value { border-radius: 1rem; background: var(--accent
 .record-list li + li { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
 .auth-links { gap: .5rem 1rem; }
 
-@media (max-width: 40rem) {
+@media (max-width: 40rem), (pointer: coarse) and (max-height: 35rem) {
   .app-shell:has(.form-field input:focus) .bottom-nav { visibility: hidden; }
 }
 

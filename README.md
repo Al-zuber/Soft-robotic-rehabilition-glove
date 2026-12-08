@@ -1,6 +1,6 @@
-# Soft-robotic-rehabilition-glove
+# ReGrip · Team 05 Soft Robotic Rehabilitation Glove
 
-Team 05 is developing a soft robotic glove and a cross-platform, mobile-first Progressive Web Application (PWA) for configuring exercises and reviewing sessions. The prototype covers the thumb, index and middle fingers on an articulated hand model only. The app targets iOS and Android, with iPhone first for design and testing. The app runs timed simulations and keeps session records in this browser’s IndexedDB.
+ReGrip is Team 05’s mobile-first Progressive Web Application for configuring simulated exercises and reviewing sessions. The soft robotic glove prototype covers the thumb, index and middle fingers on an articulated hand model. ReGrip targets iPhone Safari first and also supports Android and desktop browsers. It keeps session records in IndexedDB and offers optional account sync.
 
 ## Team and repository
 
@@ -13,7 +13,7 @@ Team 05 is developing a soft robotic glove and a cross-platform, mobile-first Pr
 | [cad/](cad/README.md) | Musa leads mechanical design with CAD contributions from Alzuber. |
 | [docs/](docs/) | Shared plans, interfaces and validation. Alzuber tracks progress. Soad Abadi owns biomedical research, ergonomics, safety requirements and validation. |
 
-Saleh can begin in the firmware workspace while Alzuber develops the app. Review the [proposed communication contract](docs/DEVICE_PROTOCOL_DRAFT.md) together before connecting them. Keep `main` stable and work on `develop-app`, `develop-firmware` or the optional `develop-hardware` branch. See the [team workflow](docs/TEAM_WORKFLOW.md) and [integration checklist](docs/INTEGRATION_CHECKLIST.md).
+Saleh can begin in the firmware workspace while Alzuber develops the app. Review the [proposed communication contract](docs/DEVICE_PROTOCOL_DRAFT.md) together before connecting them. Vercel production releases use `main`. Application development stays on `develop-app`, with `develop-firmware` and the optional `develop-hardware` branch for their respective workspaces. See the [team workflow](docs/TEAM_WORKFLOW.md) and [integration checklist](docs/INTEGRATION_CHECKLIST.md).
 
 ## Run on Windows
 
@@ -29,7 +29,11 @@ Open `http://localhost:5173/` on the laptop, or use the Local URL printed by Vit
 
 The simulator runs as a guest with the default configuration. For email accounts and optional sync, follow the [Supabase setup and verification guide](backend/README.md). After signing in, open **Settings** to enable sync, review and confirm a move of saved guest records, or export local history.
 
-## Test the UI on an iPhone
+## Install ReGrip and test on a phone
+
+Open the deployed HTTPS site when it is available. On iPhone Safari, choose **Share → Add to Home Screen**. On Android Chrome, use the ReGrip install action in **Settings** when offered, or choose **Install app** or **Add to Home screen** from Chrome’s menu. Wait for **Ready for offline use on this device** in Settings before disconnecting. See the [deployment and installation guide](docs/DEPLOYMENT.md).
+
+### Development UI check over the local network
 
 Stop the laptop-only server with Ctrl+C. From `frontend/`, start Vite on your trusted local network.
 
@@ -43,7 +47,7 @@ In a second PowerShell window, find the laptop's IPv4 address under its active W
 ipconfig
 ```
 
-Connect the iPhone and laptop to the same trusted network. Open `http://LAPTOP_LAN_IP:5173/` in Safari, substituting the laptop's address. For example, use `http://192.168.1.23:5173/` if that is the laptop's IPv4 address. On an iPhone, `localhost` refers to the iPhone itself. Keep the firewall enabled and avoid public exposure or port forwarding. Stop Vite with Ctrl+C after testing.
+Connect the iPhone and laptop to the same trusted network. Open `http://LAPTOP_LAN_IP:5173/` in Safari, substituting the laptop’s address. On an iPhone, `localhost` refers to the iPhone itself. Use the development server for layout checks and the HTTPS production deployment for installation and offline verification. Stop Vite with Ctrl+C after testing.
 
 ## Verify
 
@@ -52,11 +56,12 @@ From `frontend/` in PowerShell:
 ```powershell
 npm.cmd run lint
 npm.cmd run typecheck
-npm.cmd test
 npm.cmd run build
+npm.cmd test
+npm.cmd run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-The automated browser suite uses installed desktop Chrome and disposable browser profiles. Set `CHROME_PATH` to use another Chromium executable. Account and sync browser tests intercept the Supabase endpoints. Run `npm.cmd run test:supabase` with two confirmed test accounts to verify real sign-in and database isolation.
+Open `http://127.0.0.1:4173/` to test the production worker on loopback. The automated browser suite includes production-build PWA tests, uses desktop Chrome and disposable browser profiles, and exercises Auth and sync against test responses. Set `CHROME_PATH` to use another Chromium executable. Run `npm.cmd run test:supabase` with two confirmed test accounts for live sign-in and database isolation.
 
 ## Try a simulated session
 
@@ -67,6 +72,6 @@ The automated browser suite uses installed desktop Chrome and disposable browser
 
 ## Current scope
 
-Sessions simulate activity for the selected fingers. Timing and repetition counts describe the simulator only. Local records are scoped to a guest profile or account on the current browser origin. Signing out keeps those records, and clearing site data removes local copies for all profiles. Opt-in sync sends saved account sessions to Supabase. While the app is open, local recording works offline. Home Screen installation, offline launch, and physical connectivity are later phases.
+Sessions simulate activity for the selected fingers. Timing and repetition counts describe the simulator. Local records are scoped to a guest profile or account on the current browser origin. Signing out retains local records. Clearing site data removes local copies for all profiles. Opt-in sync sends saved account sessions to Supabase. After the app shell is cached, ReGrip can launch offline, save simulations, and show the current profile’s local History and Progress. Hosted HTTPS and real-phone acceptance remain pending.
 
 See the [project plan](docs/PROJECT_PLAN.md) and [progress log](docs/PROGRESS.md).

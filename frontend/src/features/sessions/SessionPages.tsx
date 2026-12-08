@@ -5,6 +5,7 @@ import { controller, refreshRecords, simulator, useRecords, useSession } from '.
 import { duration, reasonLabels, type SessionRecord } from '../../services/session/record'
 import { indexedSessions } from '../../services/storage/indexedSessions'
 import { currentOwner, useAuth } from '../../services/cloud/auth'
+import { duringAppWork } from '../../services/pwa/pendingWork'
 import { setupLink } from '../exercises/exerciseSetup'
 
 export function SessionFacts({ record }: { record: SessionRecord }) {
@@ -69,9 +70,11 @@ export function SummaryPage() {
     if (!record || saving) return
     setSaving(true)
     try {
-      await indexedSessions.save(record.id, owner)
-      await refreshRecords()
-      navigate('/history')
+      await duringAppWork(async () => {
+        await indexedSessions.save(record.id, owner)
+        await refreshRecords()
+        navigate('/history')
+      })
     } catch { setError('Save failed. Keep this tab open and try again.') }
     finally { setSaving(false) }
   }

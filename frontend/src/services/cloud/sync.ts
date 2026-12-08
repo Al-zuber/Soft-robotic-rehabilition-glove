@@ -30,11 +30,12 @@ function publish(change: Partial<SyncStatus>) {
   status = { ...status, ...change }
   for (const listener of listeners) listener()
 }
+export const syncSnapshot = () => status
 export function useCloudSync() {
   return useSyncExternalStore(listener => {
     listeners.add(listener)
     return () => { listeners.delete(listener) }
-  }, () => status)
+  }, syncSnapshot)
 }
 
 async function refresh(automatic: 'always' | 'pending' | 'never') {

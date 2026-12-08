@@ -14,8 +14,8 @@ export function HomePage() {
         </div>
         <div className="hero-content">
           <StatusBadge><span className="status-dot" />Simulation</StatusBadge>
-          <h1 id="home-title">Glove Companion</h1>
-          <p>Welcome to Team 5’s soft robotic glove prototype. Explore an exercise for the thumb, index, and middle fingers.</p>
+          <h1 id="home-title">ReGrip</h1>
+          <p>Explore Team 05’s simulated soft robotic glove exercises for the thumb, index, and middle fingers.</p>
           <ButtonLink to="/exercise" className="hero-action">
             <SlidersHorizontal size={18} aria-hidden="true" /> Set up exercise
           </ButtonLink>

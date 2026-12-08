@@ -4,11 +4,11 @@
 
 - Follow the [team workflow](docs/TEAM_WORKFLOW.md) for ownership and branches. Coordinate cross-directory changes with the affected team members.
 - Embedded guidance lives in [firmware/AGENTS.md](firmware/AGENTS.md). Use `hardware/` for component records and bench evidence, `cad/` for mechanical design, and `docs/` for shared plans, requirements and progress.
-- The companion application is a cross-platform, mobile-first Progressive Web Application targeting iOS and Android. Prioritize iPhone design and testing. Justify any platform-specific dependency.
+- ReGrip is the Team 05 cross-platform, mobile-first Progressive Web Application targeting iOS and Android. Prioritize iPhone design and testing. Justify any platform-specific dependency.
 
 ## Application scope
 
-- The frontend implements simulation, IndexedDB local records, and optional Supabase account sync. Keep recording and stopping independent of Auth and cloud availability. PWA packaging, real-device tests, and hardware integration come later.
+- The frontend implements simulation, IndexedDB local records, optional Supabase account sync, and production PWA packaging. Keep recording and stopping independent of Auth and cloud availability. The worker precaches public build assets. Keep Auth, sync and email callback responses out of Cache Storage.
 - Build an iPhone-first responsive PWA with Android browser support and a Home Screen install path. Native iOS distribution and paid Apple Developer membership are out of scope. Use free tiers where practical and do not create paid resources.
 - Start with a visibly labelled simulation. The physical prototype covers the thumb, index, and middle fingers on a hand model. Alzuber owns the app, data, and UI. Saleh owns the ESP32 firmware.
 - Keep the cloud off the motor-control path. A physical glove must enforce safety in firmware and hardware independently of the app. Display commanded targets and measured values with distinct labels. Measurements require a confirmed sensor source.
@@ -27,3 +27,4 @@
 - For documentation, review links, requirements, and claims against repository evidence. Update [progress](docs/PROGRESS.md) with what is planned, implemented, and tested.
 - From `frontend/`, run `npm.cmd run lint`, `npm.cmd run typecheck`, and `npm.cmd run build`. Run `npm.cmd test` for the simulator and persistence browser suite. Record the devices and browser modes used to verify changed flows.
 - Record simulator checks, live Supabase verification, phone browser checks, and physical hand-model runs separately. See [backend verification](backend/README.md) for the SQL policy test and two-account integration test.
+- Verify worker changes with a production build over HTTPS or loopback. Keep updates user-controlled while exercises, saves, Auth callbacks or sync are active. See the [deployment guide](docs/DEPLOYMENT.md) for phone and hosted checks.

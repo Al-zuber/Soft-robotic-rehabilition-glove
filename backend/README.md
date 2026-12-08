@@ -1,26 +1,29 @@
 # Supabase backend workspace
 
-Supabase provides email/password Auth and an optional PostgreSQL copy of saved simulation sessions. The simulator and IndexedDB work without a Supabase project. The application uses a publishable key and authenticated user sessions. Keep secret keys, service-role keys, database passwords and test credentials untracked.
+Supabase provides ReGrip’s email/password Auth and an optional PostgreSQL copy of saved simulation sessions. The simulator and IndexedDB work without a Supabase project. The application uses a publishable key and authenticated user sessions. Keep secret keys, service-role keys, database passwords and test credentials untracked.
 
-## Hosted setup for Alzuber
+## Hosted ReGrip project
 
-1. In the Supabase Dashboard, select the Team 05 Free project or create a project on the Free plan. Keep its database password in your password manager.
-2. In **Authentication → Sign In / Providers → Email**, enable the Email provider and allow email signups. Turn on **Confirm email**. Under the Auth security settings, set the minimum password length to 8. Keep the default confirmation and reset templates with `{{ .ConfirmationURL }}` as the link. The hosted built-in sender has test-only recipient and rate limits. Use an authorized team inbox for email-flow checks or use local Mailpit. [Password-based Auth](https://supabase.com/docs/guides/auth/passwords) · [Test auth flows](https://supabase.com/docs/guides/auth/testing-auth-flows)
-3. In **Authentication → URL Configuration**, set **Site URL** to `http://localhost:5173` for this development project. Add the exact redirect URLs below for the origins used in testing. For trusted LAN testing, replace `LAPTOP_LAN_IP` with the laptop's current address and add both paths. Open confirmation and recovery emails in the same browser profile and on the same origin used to request them. [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
+The ReGrip Free project in Frankfurt was configured, linked and migrated on December 8, 2026. The hosted migration `20261208090000_session_records.sql` has already been applied. The [progress log](../docs/PROGRESS.md) records the live registration and synchronization checks.
+
+1. In the Supabase Dashboard, select the existing ReGrip project. Keep its database password in your password manager.
+2. In **Authentication → Sign In / Providers → Email**, enable the Email provider and allow email signups. Turn on **Confirm email**. Under the Auth security settings, set the minimum password length to 8. Keep the default confirmation and reset templates with `{{ .ConfirmationURL }}` as the link. The hosted built-in sender delivers to organization team addresses and limits the project to two emails per hour with confirmation enabled. Use a team inbox or local Mailpit for email-flow checks. [Password-based Auth](https://supabase.com/docs/guides/auth/passwords) · [Test auth flows](https://supabase.com/docs/guides/auth/testing-auth-flows)
+3. In **Authentication → URL Configuration**, keep the required localhost development redirects. Once the stable ReGrip HTTPS URL is known, set **Site URL** to that origin and add the exact production redirects in the table. For trusted LAN development testing, replace `LAPTOP_LAN_IP` with the laptop’s current address and add both paths if needed. Open the email link in the same browser profile and on the same origin that requested it so the PKCE verifier is available. See the [deployment guide](../docs/DEPLOYMENT.md). [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
 
    | Browser origin | Redirect URLs |
    | --- | --- |
    | `http://localhost:5173` | `http://localhost:5173/settings/confirm`, `http://localhost:5173/settings/update-password` |
    | `http://127.0.0.1:5173` | `http://127.0.0.1:5173/settings/confirm`, `http://127.0.0.1:5173/settings/update-password` |
    | `http://LAPTOP_LAN_IP:5173` | `http://LAPTOP_LAN_IP:5173/settings/confirm`, `http://LAPTOP_LAN_IP:5173/settings/update-password` |
+   | `https://PRODUCTION_DOMAIN` | `https://PRODUCTION_DOMAIN/settings/confirm`, `https://PRODUCTION_DOMAIN/settings/update-password` |
 
-4. In **Integrations → Data API**, enable the Data API and keep `public` in the exposed schemas. From `backend/`, apply the versioned migration to the intended project with the CLI. After reviewing the dry run, push the migration once. This records the version in Supabase migration history. [Database migrations](https://supabase.com/docs/guides/deployment/database-migrations)
+4. In **Integrations → Data API**, keep the Data API enabled with `public` exposed. The commands below are the verified Windows CLI 3.5.0 workflow from `backend/` for linking and applying a future approved migration. Review the dry run and confirm the intended project before applying new migrations. [Database migrations](https://supabase.com/docs/guides/deployment/database-migrations)
 
    ```powershell
-   supabase login
-   supabase link --project-ref YOUR_PROJECT_REF
-   supabase db push --dry-run
-   supabase db push
+   npx.cmd supabase login
+   npx.cmd supabase link --project-ref YOUR_PROJECT_REF
+   npx.cmd supabase db push --remote --dry-run
+   npx.cmd supabase db push --remote
    ```
 
 5. Copy the **Project URL** from **Connect** and the **Publishable key** (`sb_publishable_…`) from **Settings → API Keys**. Copy `frontend/.env.example` to `frontend/.env.local`, fill in the two values, and restart Vite. Vite exposes only the validated project origin and publishable key. [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys)
@@ -32,7 +35,7 @@ Supabase provides email/password Auth and an optional PostgreSQL copy of saved s
 
 ## Local Supabase and verification
 
-1. Install the Supabase CLI and start a Docker-compatible container runtime. From `backend/`, run the commands below. `start` applies pending migrations on a fresh local stack. The configuration enables local confirmation email. [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
+1. Use Supabase CLI 3.5.0 and start a container runtime. From `backend/`, run the commands below. `start` applies pending migrations on a fresh local stack. Local config enables signups globally with `auth.enable_signup`, the email provider with `auth.email.enabled`, and confirmations with `auth.email.enable_confirmations`. [Supabase CLI v3 migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3)
 
    ```powershell
    supabase start

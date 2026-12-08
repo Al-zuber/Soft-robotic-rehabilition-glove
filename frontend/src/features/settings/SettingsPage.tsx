@@ -5,15 +5,19 @@ import { accountScope, authErrorMessage, currentOwner, signOut, useAuth } from '
 import { supabase } from '../../services/cloud/client'
 import { setCloudSync, syncNow, useCloudSync } from '../../services/cloud/sync'
 import { indexedSessions, associateGuestRecords } from '../../services/storage/indexedSessions'
+import { duringAppWork } from '../../services/pwa/pendingWork'
+import { usePwa } from '../../services/pwa/pwa'
+import { InstallCard } from './InstallCard'
 
 function AccountCard() {
   const auth = useAuth()
+  const { online } = usePwa()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function logout() {
     setBusy(true)
     setError('')
-    try { await signOut() }
+    try { await duringAppWork(signOut) }
     catch (cause) { setError(authErrorMessage(cause)) }
     finally { setBusy(false) }
   }
@@ -27,6 +31,7 @@ function AccountCard() {
       <div className="actions"><Button variant="secondary" onClick={logout} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</Button></div>
     </> : <>
       <p>{supabase ? 'Use the simulator as a guest or sign in for separate account history.' : 'Account services are unavailable in this app configuration. Guest records stay in this browser.'}</p>
+      {supabase && !online && <p role="status">Reconnect to sign in and open your account history.</p>}
       <div className="actions">
         {supabase && !auth.loading && <ButtonLink to="/settings/login" variant="secondary">Log in</ButtonLink>}
         <ButtonLink to="/" variant="secondary">Continue as Guest</ButtonLink>
@@ -92,7 +97,7 @@ function LocalRecordsCard() {
     setBusy(true)
     setError('')
     try {
-      await associateGuestRecords(candidate.owner, candidate.ids, candidate.signal)
+      await duringAppWork(() => associateGuestRecords(candidate.owner, candidate.ids, candidate.signal))
       if (!candidate.signal.aborted) setMessage('Guest sessions moved to this account.')
     } catch {
       if (!candidate.signal.aborted) setError('Guest sessions could not be moved. Review the records and try again.')
@@ -150,7 +155,7 @@ export function SettingsPage() {
         <span className="icon-tile"><Hand size={21} aria-hidden="true" /></span>
         <div className="mode-copy">
           <h2>About the prototype</h2>
-          <p>Team 5’s hand-model project covers the thumb, index, and middle fingers.</p>
+          <p>Team 05’s hand-model project covers the thumb, index, and middle fingers.</p>
         </div>
       </Card>
       <Card className="mode-card">
@@ -165,6 +170,7 @@ export function SettingsPage() {
         <SyncCard key={auth.user?.id ?? 'guest'} />
       </div>
       <LocalRecordsCard key={auth.user?.id ?? 'guest'} />
+      <InstallCard />
     </div>
   )
 }

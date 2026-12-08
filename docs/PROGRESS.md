@@ -72,6 +72,23 @@
 - Cross-device synchronization, password recovery and the remaining hosted authentication checks are pending.
 - Real iPhone Safari and Android Chrome checks, including keyboard and touch behavior, remain pending.
 
-## Next task. Phase 4 — PWA packaging and real-phone testing
+## Phase 4. ReGrip PWA packaging and deployment preparation
 
-Package the app for Home Screen installation, deploy it over HTTPS, add offline launch and local recording support, and test on actual iPhone Safari and Android Chrome. Physical integration requires a jointly approved contract and a real iPhone-to-ESP32 connectivity test.
+**Status: Implemented locally. Deployed HTTPS and real-phone acceptance remain open.**
+
+- Branded the app ReGrip with Team 05 attribution and added standalone manifest metadata, install icons and Settings guidance.
+- The production service worker precaches the public app shell, including the separate Supabase SDK bundle. When Settings confirms readiness, ReGrip can open offline and use the existing IndexedDB simulator and records. Auth, database requests and email callback responses stay outside Cache Storage.
+- Updates require user action to prepare and reload. The controls wait for the current exercise, local write, Auth flow or synchronization. Cache cleanup is limited to ReGrip’s app shell.
+- Prepared only the frontend for Vercel Hobby and documented the deployment, exact production redirects and verification steps. Updated local Auth configuration for Supabase CLI 3.5.0. The Phase 3 hosted migration remains the one applied on December 8, 2026. See the [deployment guide](DEPLOYMENT.md).
+
+### Local verification
+
+- On Windows with Node.js 24.22.2 and headless desktop Chrome 158.0.8127.108, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` and `npm.cmd test` passed. All 15 browser tests passed, including the 11 existing tests and four PWA tests using production builds on loopback. The Vite worker build reports an upstream `inlineDynamicImports` deprecation warning.
+- Verified valid manifest and decoded icon sizes, production rewrite and static responses, offline readiness after the worker precache, offline direct navigation and browser reopening, guest and account-scoped local records, reconnect sync, and private request exclusion from caches. Verified that a waiting update defers during exercise and that a user-controlled update retains the account and exercise records. The cloud calls in the new tests used a local test API.
+- Checked Settings and account layouts at 320, 390, 768 and 1440 CSS pixels plus a desktop Chrome landscape viewport. Supabase CLI 3.5.0 accepted the local Auth configuration before its status check reached the missing container runtime.
+
+### Remaining acceptance work
+
+- Continue development on `develop-app`. Release the reviewed build from `main` over the stable Vercel HTTPS origin and configure exact production callbacks.
+- On actual iPhone Safari and Android Chrome, verify installation, browser and standalone layouts, keyboard, offline launch, saved History and updates.
+- Complete the Phase 3 hosted checks above, including the two-account isolation checks Alzuber deferred until deployment.

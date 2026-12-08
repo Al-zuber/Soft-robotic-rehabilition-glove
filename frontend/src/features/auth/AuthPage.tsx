@@ -4,6 +4,8 @@ import { Link, useNavigate } from 'react-router'
 import { Button, ButtonLink, Card, FormField, PageHeading } from '../../components/ui'
 import { authErrorMessage, signOut, submitAuth, useAuth, type AuthAction } from '../../services/cloud/auth'
 import { supabase } from '../../services/cloud/client'
+import { duringAppWork } from '../../services/pwa/pendingWork'
+import { usePwa } from '../../services/pwa/pwa'
 
 const formCopy = {
   login: { title: 'Log in', description: 'Open your account on this browser.', submit: 'Log in' },
@@ -15,8 +17,10 @@ type FieldErrors = Partial<Record<'email' | 'password', string>>
 
 export function ConfirmationPage() {
   const auth = useAuth()
+  const { online } = usePwa()
   return <div className="page-stack auth-page">
     <PageHeading title="Email confirmation">{auth.loading ? 'Confirming your email…' : auth.notice || 'Open the link from your confirmation email.'}</PageHeading>
+    {!online && <p role="status" className="notice">Connect to the internet to confirm your email.</p>}
     {auth.error && <p role="alert" className="notice">{auth.error}</p>}
     <div className="actions">
       <ButtonLink to={auth.user ? '/settings' : '/settings/login'}>{auth.user ? 'Open Settings' : 'Log in'}</ButtonLink>
@@ -28,6 +32,7 @@ export function ConfirmationPage() {
 export function AuthPage({ mode }: { mode: AuthAction }) {
   const { title, description, submit } = formCopy[mode]
   const auth = useAuth()
+  const { online } = usePwa()
   const navigate = useNavigate()
   const [errors, setErrors] = useState<FieldErrors>({})
   const [busy, setBusy] = useState(false)
@@ -40,7 +45,7 @@ export function AuthPage({ mode }: { mode: AuthAction }) {
 
   async function submitForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy || auth.loading || !supabase || recoveryMissing) return
+    if (busy || auth.loading || !supabase || recoveryMissing || !navigator.onLine) return
     const email = event.currentTarget.elements.namedItem('email') as HTMLInputElement | null
     const password = event.currentTarget.elements.namedItem('password') as HTMLInputElement | null
     const nextErrors: FieldErrors = {}
@@ -53,7 +58,7 @@ export function AuthPage({ mode }: { mode: AuthAction }) {
     if (Object.keys(nextErrors).length) return
     setBusy(true)
     try {
-      const result = await submitAuth(mode, email?.value.trim() ?? '', password?.value ?? '')
+      const result = await duringAppWork(() => submitAuth(mode, email?.value.trim() ?? '', password?.value ?? ''))
       if (result) setMessage(result)
       else navigate('/settings', { replace: true })
     } catch (cause) {
@@ -67,7 +72,7 @@ export function AuthPage({ mode }: { mode: AuthAction }) {
   async function continueAsGuest() {
     setBusy(true)
     setError('')
-    try { await signOut(); navigate('/') }
+    try { await duringAppWork(signOut); navigate('/') }
     catch (cause) { setError(authErrorMessage(cause)) }
     finally { setBusy(false) }
   }
@@ -76,6 +81,7 @@ export function AuthPage({ mode }: { mode: AuthAction }) {
     <div className="page-stack auth-page">
       <PageHeading title={title}>{description}</PageHeading>
       {!supabase && <p className="notice">Accounts are unavailable in this app configuration. You can use the simulator as a guest.</p>}
+      {supabase && !online && <p className="notice" role="status">Connect to the internet to make an account request.</p>}
       {auth.loading && <p className="notice" role="status">{mode === 'update' ? 'Opening recovery link…' : 'Checking account session…'}</p>}
       {mode === 'update' && !auth.loading && recoveryMissing && <p className="notice" role="alert">{auth.error || 'Open your recovery email or request a new reset link.'}</p>}
       {(!recoveryMissing || auth.loading) && <Card>
@@ -88,7 +94,7 @@ export function AuthPage({ mode }: { mode: AuthAction }) {
             <input id="password" name="password" type="password" autoComplete={newPassword ? 'new-password' : 'current-password'}
               required aria-invalid={Boolean(errors.password)} aria-describedby={passwordDescription || undefined} />
           </FormField>}
-          <div className="actions"><Button type="submit" disabled={!supabase || busy || auth.loading}>{busy ? 'Please wait…' : submit}</Button></div>
+          <div className="actions"><Button type="submit" disabled={!supabase || !online || busy || auth.loading}>{busy ? 'Please wait…' : submit}</Button></div>
           {message && <p className="notice" role="status">{message}</p>}
         </form>
       </Card>}

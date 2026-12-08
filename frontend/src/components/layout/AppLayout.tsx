@@ -1,8 +1,9 @@
 import { Button } from '../ui'
 import { controller, useSession } from '../../app/sessions'
-import { Hand, History, House, Settings, SlidersHorizontal } from 'lucide-react'
+import { History, House, Settings, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { UpdateNotice } from './UpdateNotice'
 
 const tabs = [
   { to: '/', label: 'Home', icon: House },
@@ -32,13 +33,14 @@ export function AppLayout() {
       <header className="app-header">
         <div className="shell-width header-inner">
           <Link to="/" className="brand">
-            <span className="brand-mark"><Hand size={21} aria-hidden="true" /></span>
-            <span>Glove Companion</span>
+            <img className="brand-mark" src="/icons/regrip-192.png" width="38" height="38" alt="" />
+            <span>ReGrip</span>
           </Link>
-          <span className="team-label">Team 5</span>
+          <span className="team-label">Team 05</span>
         </div>
       </header>
       <main className="shell-width app-main" id="main-content" ref={main} tabIndex={-1}>
+        <UpdateNotice />
         {session.phase === 'ended' && session.error && !pathname.startsWith('/exercise') &&
           <div className="notice" role="alert">{session.error}
             <Button disabled={session.writing} onClick={() => controller.retry()}>Retry checkpoint</Button>
