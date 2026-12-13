@@ -11,12 +11,35 @@ The frontend design preview was delivered in `3b85817`. Below, unchecked **Plann
 - [ ] Coordinate power isolation, physical E-stop and other safety mechanisms with Musa and Berk.
 - [ ] Establish basic servo control on the hand-model fixture under approved bench conditions.
 
-## Stage 2. Application simulation — planned
+## Stage 2. Application simulation — verified in desktop Chrome
 
-- [ ] Implement the typed device adapter and simulated device.
-- [ ] Implement the session state controller, timing and repetition counting.
-- [ ] Save sessions in IndexedDB, including interruption and completion.
-- [ ] Connect History and Progress to saved records and verify them after reload.
+- [x] Implement the typed device adapter and simulated device.
+- [x] Implement the session state controller, timing and repetition counting.
+- [x] Save sessions in IndexedDB, including interruption and completion.
+- [x] Connect History and Progress to saved records and verify them after reload.
+
+### Phase 3 account and cloud verification — implemented, partially verified live
+
+Manual hosted checks were completed on December 8, 2026. Phase 3 acceptance remains open. See the [progress log](PROGRESS.md#manual-hosted-verification--december-8-2026).
+
+- [x] Create the ReGrip Supabase project on the Free plan in Frankfurt and configure email authentication with an eight-character minimum password length.
+- [x] Install Supabase CLI 3.5.0, link the project, apply `20261208090000_session_records.sql`, and connect the frontend.
+- [x] Register a real account and synchronize an exercise session with the hosted project. Confirm repeated **Sync Now** operations create no duplicate records.
+- [x] Pass lint, typecheck, production build, all 11 browser tests, and local PostgreSQL security tests during the earlier automated verification.
+- [ ] Verify live two-account isolation and RLS policies, including anonymous access denial. Alzuber deferred the two-account tests until the application is deployed online.
+- [ ] Verify cross-device synchronization.
+- [ ] Verify hosted email confirmation, session restoration, password recovery and the remaining authentication flows.
+
+The [backend guide](../backend/README.md) gives the setup and commands.
+
+### Phase 4 ReGrip PWA — implemented locally
+
+- [x] Package the ReGrip manifest, Apple metadata, icons and installation guidance for browser and Home Screen use.
+- [x] Prepare the frontend-only Vercel configuration and document the Supabase production redirects. [Deployment guide](DEPLOYMENT.md)
+- [x] Verify the production worker, offline simulation and History, and update with persisted records in desktop Chrome on loopback. [Local test results](PROGRESS.md#local-verification-1)
+- [ ] Deploy the reviewed `main` revision over HTTPS and verify live routes, static assets and account callbacks.
+- [ ] Verify offline launch, simulated exercise and local record access on the deployed origin.
+- [ ] Test on actual iPhone Safari and Android Chrome and record the results in the phone verification table below.
 
 ## Stage 3. Communication agreement — planned
 

@@ -18,3 +18,7 @@ id_ed25519
 /frontend/coverage/
 .DS_Store
 Thumbs.db
+
+# Supabase CLI workspace state
+/backend/supabase/.branches/
+/backend/supabase/.temp/

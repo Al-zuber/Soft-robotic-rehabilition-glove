@@ -10,7 +10,7 @@
 
 ## Branches
 
-Keep `main` stable. Use `develop-app` for app and data work, `develop-firmware` for embedded work and, when needed, `develop-hardware` for hardware, CAD and integration work. Coordinate edits to another member’s files first. Review changes to the [device protocol](DEVICE_PROTOCOL_DRAFT.md) together before either side relies on them.
+Keep `main` stable for Vercel production releases. Use `develop-app` for app and data work, `develop-firmware` for embedded work and, when needed, `develop-hardware` for hardware, CAD and integration work. Coordinate edits to another member’s files first. Review changes to the [device protocol](DEVICE_PROTOCOL_DRAFT.md) together before either side relies on them. [ReGrip deployment guide](DEPLOYMENT.md)
 
 ## Starting work
 

@@ -1,6 +1,7 @@
-import { ChevronRight, Hand, History, Radio, SlidersHorizontal } from 'lucide-react'
+import { ChevronRight, Hand, Radio, SlidersHorizontal } from 'lucide-react'
+import { SessionList } from '../history/HistoryPages'
 import { Link } from 'react-router'
-import { ButtonLink, Card, EmptyState, StatusBadge } from '../../components/ui'
+import { ButtonLink, Card, StatusBadge } from '../../components/ui'
 
 export function HomePage() {
   return (
@@ -12,9 +13,9 @@ export function HomePage() {
           <div className="hero-hand"><Hand strokeWidth={1.1} /></div>
         </div>
         <div className="hero-content">
-          <StatusBadge><span className="status-dot" />Simulation preview</StatusBadge>
-          <h1 id="home-title">Glove Companion</h1>
-          <p>Welcome to Team 5’s soft robotic glove prototype. Explore an exercise for the thumb, index, and middle fingers.</p>
+          <StatusBadge><span className="status-dot" />Simulation</StatusBadge>
+          <h1 id="home-title">ReGrip</h1>
+          <p>Explore Team 05’s simulated soft robotic glove exercises for the thumb, index, and middle fingers.</p>
           <ButtonLink to="/exercise" className="hero-action">
             <SlidersHorizontal size={18} aria-hidden="true" /> Set up exercise
           </ButtonLink>
@@ -27,7 +28,7 @@ export function HomePage() {
           <Card className="device-card">
             <div className="card-line">
               <span className="icon-tile"><Radio size={21} aria-hidden="true" /></span>
-              <StatusBadge>Preview selected</StatusBadge>
+              <StatusBadge>Simulator selected</StatusBadge>
             </div>
             <h3>Simulation</h3>
             <p>Explore the interface before the glove is connected.</p>
@@ -38,9 +39,9 @@ export function HomePage() {
         <section aria-labelledby="recent-heading">
           <h2 className="section-heading" id="recent-heading">Recent sessions</h2>
           <Card className="recent-card">
-            <EmptyState heading="h3" icon={<History size={20} />} title="No sessions yet" description="Session records will appear here after local recording is added.">
+            <SessionList recent />
               <Link to="/history" className="text-link">View history <ChevronRight size={17} aria-hidden="true" /></Link>
-            </EmptyState>
+
           </Card>
         </section>
       </div>
